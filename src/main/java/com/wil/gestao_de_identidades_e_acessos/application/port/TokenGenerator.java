@@ -1,9 +1,10 @@
 package com.wil.gestao_de_identidades_e_acessos.application.port;
 
-import java.util.UUID;
+import com.wil.gestao_de_identidades_e_acessos.application.dto.input.TokenSubject;
+import com.wil.gestao_de_identidades_e_acessos.application.dto.output.TokenOutput;
 
 public interface TokenGenerator {
 
-    String gerar(Long usuarioId, UUID sessaoId);
+    TokenOutput gerar(TokenSubject subject);
 
 }

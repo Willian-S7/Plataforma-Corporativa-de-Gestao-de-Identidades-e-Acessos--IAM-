@@ -1,9 +1,15 @@
 package com.wil.gestao_de_identidades_e_acessos.application.usecase.usuarioUseCases;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import org.springframework.stereotype.Service;
 
 import com.wil.gestao_de_identidades_e_acessos.application.dto.input.AutenticarUsuarioInput;
+import com.wil.gestao_de_identidades_e_acessos.application.dto.input.TokenSubject;
+import com.wil.gestao_de_identidades_e_acessos.application.dto.output.TokenOutput;
 import com.wil.gestao_de_identidades_e_acessos.application.port.PasswordHasherUsuario;
+import com.wil.gestao_de_identidades_e_acessos.application.port.TokenGenerator;
 import com.wil.gestao_de_identidades_e_acessos.application.port.UsuarioRepository;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.usuarioException.UsuarioPendenteException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.usuarioException.CredenciaisInvalidasException;
@@ -18,22 +24,25 @@ public class AutenticarUsuarioUseCase {
     private final VerificarBloqueioUsuarioUseCase verificarBloqueioUsuarioUseCase;
     private final RegistrarFalhaLoginUseCase registrarFalhaLoginUseCase;
     private final RegistrarLoginUseCase registrarLoginUseCase;
+    private final TokenGenerator tokenGenerator;
 
     public AutenticarUsuarioUseCase (UsuarioRepository usuarioRepository,
         PasswordHasherUsuario passwordHasherUsuario,
         RegistrarLoginUseCase registrarLoginUseCase,
         RegistrarFalhaLoginUseCase registrarFalhaLoginUseCase,
-        VerificarBloqueioUsuarioUseCase verificarBloqueioUsuarioUseCase) {
+        VerificarBloqueioUsuarioUseCase verificarBloqueioUsuarioUseCase,
+        TokenGenerator tokenGenerator) {
 
         this.usuarioRepository = usuarioRepository;
         this.passwordHasherUsuario = passwordHasherUsuario;
         this.verificarBloqueioUsuarioUseCase = verificarBloqueioUsuarioUseCase;
         this.registrarFalhaLoginUseCase = registrarFalhaLoginUseCase;
         this.registrarLoginUseCase = registrarLoginUseCase;
+        this.tokenGenerator = tokenGenerator;
     }
 
     //metodo sera sem Transactional
-    public Usuario autenticarUsuario(AutenticarUsuarioInput input) {
+    public TokenOutput autenticarUsuario(AutenticarUsuarioInput input) {
         Usuario usuario = usuarioRepository.findByEmailIgnoreCase(input.email()).orElseThrow(() -> new CredenciaisInvalidasException("Email ou senha inválidos"));
 
         switch (usuario.getStatus()) {
@@ -47,7 +56,7 @@ public class AutenticarUsuarioUseCase {
             case PENDENTE_ATIVACAO:
                 throw new UsuarioPendenteException("Usuário ainda pendente ativação");
         }
-        
+
         if(passwordHasherUsuario.matches(input.senha(), usuario.getSenhaHash())) {
             registrarLoginUseCase.registrarLogin(usuario.getId());
         } else {
@@ -55,6 +64,15 @@ public class AutenticarUsuarioUseCase {
             throw new CredenciaisInvalidasException("Email ou senha inválidos");
         }
 
-        return usuario;
+        Set<String> rolesDadas = new HashSet<String>();
+
+        Set<String> permissoesDadas = new HashSet<String>();
+
+        TokenSubject subject = new TokenSubject(usuario.getId(), rolesDadas, permissoesDadas
+        );
+
+        TokenOutput token = tokenGenerator.gerar(subject);
+
+        return token;
     }
 }
