@@ -37,15 +37,13 @@ public class UsuarioAuthenticationController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<UsuarioResponse> autenticar(@RequestBody @Valid AutenticarUsuarioRequest request) {
+    public ResponseEntity<Void> autenticar(@RequestBody @Valid AutenticarUsuarioRequest request) {
 
         AutenticarUsuarioInput input = new AutenticarUsuarioInput(
             request.email(),
             request.senha()
         );
-
-        Usuario usuario = autenticarUsuarioUseCase.autenticarUsuario(input);
-
-        return ResponseEntity.ok(toDTO(usuario));
+        
+        return ResponseEntity.noContent().build();
     }
 }

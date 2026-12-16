@@ -51,6 +51,26 @@ public class SessaoAutenticacao {
         this.expiraEm = expiraEm;
     }
     
+    //Construtor com revogar
+    public SessaoAutenticacao(UUID id, Long usuarioId, Instant criadaEm, Instant ultimoUsoEm, Instant expiraEm, Instant revogadaEm) {
+
+        Objects.requireNonNull(id, "id não pode ser nulo");
+        Objects.requireNonNull(usuarioId, "usuarioId não pode ser nulo");
+        Objects.requireNonNull(criadaEm, "criadaEm não pode ser nulo");
+        Objects.requireNonNull(ultimoUsoEm, "ultimoUsoEm não pode ser nulo");
+        Objects.requireNonNull(expiraEm, "expiraEm não pode ser nulo");
+
+        garantirExpiracaoPosCriacao(criadaEm, expiraEm);
+        garantirUltimoUsoPosCriacao(criadaEm, ultimoUsoEm);
+        this.id = id;
+        this.usuarioId = usuarioId;
+        this.criadaEm = criadaEm;
+        this.ultimoUsoEm = ultimoUsoEm;
+        this.expiraEm = expiraEm;
+        this.revogadaEm = revogadaEm;
+    }
+
+
     protected SessaoAutenticacao() {      
     }
 

@@ -55,7 +55,30 @@ public class RefreshToken {
         this.emitidoEm = emitidoEm;
         this.expiraEm = expiraEm;
 
+    }
+
+    public RefreshToken(UUID id, UUID sessaoId, String tokenHash, Instant emitidoEm, Instant expiraEm, Instant utilizadoEm, UUID substituidoPor) {
+
+        Objects.requireNonNull(id, "id não pode ser nulo");
+        Objects.requireNonNull(sessaoId, "sessaoId não pode ser nulo");
+        Objects.requireNonNull(tokenHash, "tokenHash não pode ser nulo");
+        Objects.requireNonNull(emitidoEm, "emitidoEm não pode ser nulo");
+        Objects.requireNonNull(expiraEm, "expiraEm não pode ser nulo");
+
+        if(tokenHash.isBlank()){
+            throw new RefreshTokenInvalidoException("tokenHash vazio");
         }
+
+        garantirExpiracaoPosEmitido(emitidoEm, expiraEm);
+        this.id = id;
+        this.sessaoId = sessaoId;
+        this.tokenHash = tokenHash;
+        this.emitidoEm = emitidoEm;
+        this.expiraEm = expiraEm;
+        this.utilizadoEm = utilizadoEm;
+        this.substituidoPor = substituidoPor;
+    }
+
     protected RefreshToken() {
     }
 

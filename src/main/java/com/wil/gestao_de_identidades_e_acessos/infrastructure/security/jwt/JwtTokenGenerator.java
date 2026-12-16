@@ -20,26 +20,38 @@ import com.nimbusds.jwt.SignedJWT;
 import com.wil.gestao_de_identidades_e_acessos.application.dto.input.TokenSubject;
 import com.wil.gestao_de_identidades_e_acessos.application.dto.output.TokenOutput;
 import com.wil.gestao_de_identidades_e_acessos.application.port.TokenGenerator;
+import com.wil.gestao_de_identidades_e_acessos.domain.exception.validationException.SessaoInvalidaException;
 
 @Component
 public class JwtTokenGenerator implements TokenGenerator {
 
-    @Value("${iam.jwt.ttl}")
-    private Duration timeToLive;
+    private final Duration timeToLive;
+    private final String audience;
+    private final String issuer;
+    private final String jwtKey;
 
-    @Value("${iam.jwt.audience}")
-    private String audience;
-
-    @Value("${iam.jwt.issuer}")
-    private String issuer;
-
-    @Value("${iam.jwt.secret}")
-    private String jwtKey;
+    public JwtTokenGenerator(
+        @Value("${iam.jwt.ttl}") Duration timeToLive, @Value("${iam.jwt.audience}") String audience,
+        @Value("${iam.jwt.issuer}") String issuer, @Value("${iam.jwt.secret}") String jwtKey
+    ) {
+        this.timeToLive = timeToLive;
+        this.audience = audience;
+        this.issuer = issuer;
+        this.jwtKey = jwtKey;
+    }
 
     @Override
     public TokenOutput gerar(TokenSubject subject) {
         Instant agora = Instant.now();
         Instant expiracao = agora.plus(timeToLive);
+
+        if (!agora.isBefore(subject.sessaoExpiraEm())) {
+            throw new SessaoInvalidaException("Sessão expirada");
+        }
+
+        if (expiracao.isAfter(subject.sessaoExpiraEm())) {
+            expiracao = subject.sessaoExpiraEm();
+        }
 
         JWTClaimsSet claims = new JWTClaimsSet.Builder()
             .subject(subject.usuarioId().toString())
@@ -48,7 +60,8 @@ public class JwtTokenGenerator implements TokenGenerator {
             .issueTime(Date.from(agora))
             .expirationTime(Date.from(expiracao))
             .jwtID(UUID.randomUUID().toString())
-            .claim("token_use", "acess")
+            .claim("sid", subject.sessaoId().toString())
+            .claim("token_use", "access")
             .claim("roles", List.copyOf(subject.roles()))
             .claim("permissions", List.copyOf(subject.permissions()))
             .build();
@@ -60,7 +73,7 @@ public class JwtTokenGenerator implements TokenGenerator {
             SignedJWT jwt = new SignedJWT(header, claims);
             jwt.sign(new MACSigner(jwtKey.getBytes(StandardCharsets.UTF_32)));
             return new TokenOutput(jwt.serialize(), expiracao);
-            
+
         } catch (JOSEException erro) {
             throw new IllegalStateException("Erro ao emitir token", erro);
         }

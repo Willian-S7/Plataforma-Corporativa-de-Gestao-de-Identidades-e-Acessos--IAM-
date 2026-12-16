@@ -1,0 +1,36 @@
+package com.wil.gestao_de_identidades_e_acessos.infrastructure.persistence.adapter;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.stereotype.Repository;
+
+import com.wil.gestao_de_identidades_e_acessos.application.port.SessaoAutenticacaoRepository;
+import com.wil.gestao_de_identidades_e_acessos.domain.model.SessaoAutenticacao;
+import com.wil.gestao_de_identidades_e_acessos.infrastructure.persistence.entity.SessaoAutenticacaoEntity;
+import com.wil.gestao_de_identidades_e_acessos.infrastructure.persistence.mapper.SessaoAutenticacaoMapper;
+import com.wil.gestao_de_identidades_e_acessos.infrastructure.persistence.repository.SessaoAutenticacaoJpaRepository;
+
+@Repository
+public class SessaoAutenticacaoAdapter implements SessaoAutenticacaoRepository {
+
+    private final SessaoAutenticacaoJpaRepository sessaoAutenticacaoJpaRepository;
+    private final SessaoAutenticacaoMapper sessaoAutenticacaoMapper;
+
+    public SessaoAutenticacaoAdapter (SessaoAutenticacaoJpaRepository sessaoAutenticacaoJpaRepository, SessaoAutenticacaoMapper sessaoAutenticacaoMapper) {
+        this.sessaoAutenticacaoJpaRepository = sessaoAutenticacaoJpaRepository;
+        this.sessaoAutenticacaoMapper = sessaoAutenticacaoMapper;
+    }
+
+    @Override
+    public SessaoAutenticacao save(SessaoAutenticacao sessao) {
+        SessaoAutenticacaoEntity entity = sessaoAutenticacaoMapper.toEntity(sessao);
+        SessaoAutenticacaoEntity salvo = sessaoAutenticacaoJpaRepository.save(entity);
+        return sessaoAutenticacaoMapper.toDomain(salvo);
+    }
+
+    @Override
+    public Optional<SessaoAutenticacao> findById(UUID idSessao) {
+        return sessaoAutenticacaoJpaRepository.findById(idSessao).map(sessao -> sessaoAutenticacaoMapper.toDomain(sessao));
+    }
+}
