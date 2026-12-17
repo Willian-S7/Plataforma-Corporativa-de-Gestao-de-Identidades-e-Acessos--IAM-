@@ -13,12 +13,18 @@ import com.wil.gestao_de_identidades_e_acessos.domain.exception.departamentoExce
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.departamentoException.DepartamentoIsAtivoException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.departamentoException.DepartamentoJaExistenteException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.departamentoException.DepartamentoNotFoundException;
+import com.wil.gestao_de_identidades_e_acessos.domain.exception.grupoException.GrupoAtivoException;
+import com.wil.gestao_de_identidades_e_acessos.domain.exception.grupoException.GrupoInativoException;
+import com.wil.gestao_de_identidades_e_acessos.domain.exception.grupoException.GrupoJaExistsException;
+import com.wil.gestao_de_identidades_e_acessos.domain.exception.grupoException.GrupoNotFoundException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.usuarioException.CredenciaisInvalidasException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.usuarioException.UsuarioBloqueadoException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.usuarioException.UsuarioEmailJaExisteException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.usuarioException.UsuarioInativoException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.usuarioException.UsuarioNotFoundException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.usuarioException.UsuarioPendenteException;
+import com.wil.gestao_de_identidades_e_acessos.domain.exception.validationException.RefreshTokenInvalidoException;
+import com.wil.gestao_de_identidades_e_acessos.domain.exception.validationException.SessaoInvalidaException;
 import com.wil.gestao_de_identidades_e_acessos.presentation.dto.response.ErroResponse;
 
 @RestControllerAdvice
@@ -103,6 +109,54 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(UsuarioEmailJaExisteException.class)
     public ResponseEntity<ErroResponse> TratarUsuarioExistsByEmail(UsuarioEmailJaExisteException exception) {
+        ErroResponse erro = new ErroResponse(
+            HttpStatus.CONFLICT.value(), exception.getMessage(), Instant.now()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(erro);
+    }
+
+    @ExceptionHandler(RefreshTokenInvalidoException.class)
+    public ResponseEntity<ErroResponse> TratarRefreshTokenInvalido(RefreshTokenInvalidoException exception) {
+        ErroResponse erro = new ErroResponse(
+            HttpStatus.CONFLICT.value(), exception.getMessage(), Instant.now()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(erro);
+    }
+
+    @ExceptionHandler(SessaoInvalidaException.class)
+    public ResponseEntity<ErroResponse> TratarSessaoInvalida(SessaoInvalidaException exception) {
+        ErroResponse erro = new ErroResponse(
+            HttpStatus.CONFLICT.value(), exception.getMessage(), Instant.now()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(erro);
+    }
+
+    @ExceptionHandler(GrupoAtivoException.class)
+    public ResponseEntity<ErroResponse> TratarGrupoAtivo(GrupoAtivoException exception) {
+        ErroResponse erro = new ErroResponse(
+            HttpStatus.CONFLICT.value(), exception.getMessage(), Instant.now()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(erro);
+    }
+
+    @ExceptionHandler(GrupoNotFoundException.class)
+    public ResponseEntity<ErroResponse> TratarGrupoNotFound(GrupoNotFoundException exception) {
+        ErroResponse erro = new ErroResponse(
+            HttpStatus.NOT_FOUND.value(), exception.getMessage(), Instant.now()
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(erro);
+    }
+
+    @ExceptionHandler(GrupoJaExistsException.class)
+    public ResponseEntity<ErroResponse> TratarGrupoAtivo(GrupoJaExistsException exception) {
+        ErroResponse erro = new ErroResponse(
+            HttpStatus.CONFLICT.value(), exception.getMessage(), Instant.now()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(erro);
+    }
+
+    @ExceptionHandler(GrupoInativoException.class)
+    public ResponseEntity<ErroResponse> TratarGrupoInativo(GrupoInativoException exception) {
         ErroResponse erro = new ErroResponse(
             HttpStatus.CONFLICT.value(), exception.getMessage(), Instant.now()
         );

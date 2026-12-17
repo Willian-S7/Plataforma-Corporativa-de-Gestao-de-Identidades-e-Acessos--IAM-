@@ -41,14 +41,6 @@ public class Grupo {
         this.dataCriacao = data_criacao;
     }
 
-    public Grupo(Long id, String nome, String descricao, boolean ativo, Instant dataCriacao) {
-        this.id = id;
-        this.nome = nome;
-        this.descricao = descricao;
-        this.ativo = ativo;
-        this.dataCriacao = dataCriacao;
-    }
-
-    protected Grupo() {
+    public Grupo() {
     }
 }

@@ -15,7 +15,12 @@ public class GrupoMapper {
     }
 
     public Grupo toDomain(GrupoEntity grupo) {
-        Grupo domain = new Grupo(grupo.getId(), grupo.getNome(), grupo.getDescricao(), grupo.isAtivo(), grupo.getDataCriacao());
+        Grupo domain = new Grupo();
+        domain.setId(grupo.getId());
+        domain.setNome(grupo.getNome());
+        domain.setDescricao(grupo.getDescricao());
+        domain.setAtivo(grupo.isAtivo());
+        domain.setDataCriacao(grupo.getDataCriacao());
 
         return domain;
     }

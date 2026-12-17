@@ -1,0 +1,33 @@
+package com.wil.gestao_de_identidades_e_acessos.application.usecase.grupoUseCases;
+
+import com.wil.gestao_de_identidades_e_acessos.application.dto.input.AtualizarGrupoInput;
+import com.wil.gestao_de_identidades_e_acessos.application.port.GrupoRepository;
+import com.wil.gestao_de_identidades_e_acessos.domain.exception.grupoException.GrupoInativoException;
+import com.wil.gestao_de_identidades_e_acessos.domain.model.Grupo;
+
+import jakarta.transaction.Transactional;
+
+public class AtualizarGrupoUseCase {
+
+    private final GrupoRepository grupoRepository;
+    private final BuscarGrupoUseCase buscarGrupoUseCase;
+
+    public AtualizarGrupoUseCase(GrupoRepository grupoRepository, BuscarGrupoUseCase buscarGrupoUseCase) {
+        this.grupoRepository = grupoRepository;
+        this.buscarGrupoUseCase = buscarGrupoUseCase;
+    }
+
+    @Transactional
+    public Grupo atualizarGrupo(AtualizarGrupoInput input) {
+
+        Grupo grupo = buscarGrupoUseCase.buscarGrupoPorId(input.id());
+
+        if(!grupo.isAtivo()) {
+            throw new GrupoInativoException("Grupo está inativo");
+        }
+
+        grupo.setNome(input.nome());
+        grupo.setDescricao(input.descricao());
+        return grupoRepository.save(grupo);
+    }
+}
