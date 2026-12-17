@@ -1,12 +1,18 @@
 package com.wil.gestao_de_identidades_e_acessos.infrastructure.persistence.entity;
 
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
 @Entity
@@ -28,6 +34,10 @@ public class GrupoEntity {
 
     @Column(name = "data_criacao", nullable = false)
     private Instant dataCriacao;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "grupo_role", joinColumns = @JoinColumn(name = "grupo_id"), inverseJoinColumns = @JoinColumn(name = "role_id"))
+    private Set<RoleEntity> roles = new HashSet<>();
     
     public Long getId() {
         return id;
@@ -56,19 +66,25 @@ public class GrupoEntity {
     public Instant getDataCriacao() {
         return dataCriacao;
     }
-    public void setDataCriacao(Instant data_criacao) {
-        this.dataCriacao = data_criacao;
+    public void setDataCriacao(Instant dataCriacao) {
+        this.dataCriacao = dataCriacao;
+    }    
+    public Set<RoleEntity> getRoles() {
+        return roles;
+    }
+    public void setRoles(Set<RoleEntity> roles) {
+        this.roles = roles;
     }
 
-    public GrupoEntity(Long id, String nome, String descricao, boolean ativo, Instant dataCriacao) {
+    public GrupoEntity(Long id, String nome, String descricao, boolean ativo, Instant dataCriacao, Set<RoleEntity> roles) {
         this.id = id;
         this.nome = nome;
         this.descricao = descricao;
         this.ativo = ativo;
         this.dataCriacao = dataCriacao;
+        this.roles = roles;
     }
 
     protected GrupoEntity() {
     }
-
 }

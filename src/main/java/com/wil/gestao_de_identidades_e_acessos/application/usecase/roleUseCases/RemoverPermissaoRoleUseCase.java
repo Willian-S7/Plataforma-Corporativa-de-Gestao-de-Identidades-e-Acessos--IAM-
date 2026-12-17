@@ -1,0 +1,40 @@
+package com.wil.gestao_de_identidades_e_acessos.application.usecase.roleUseCases;
+
+import org.springframework.stereotype.Service;
+
+import com.wil.gestao_de_identidades_e_acessos.application.port.RoleRepository;
+import com.wil.gestao_de_identidades_e_acessos.domain.enums.Permissao;
+import com.wil.gestao_de_identidades_e_acessos.domain.exception.roleException.PermissaoJaAtribuidaException;
+import com.wil.gestao_de_identidades_e_acessos.domain.exception.roleException.RoleInativaException;
+import com.wil.gestao_de_identidades_e_acessos.domain.model.Role;
+
+import jakarta.transaction.Transactional;
+
+@Service
+public class RemoverPermissaoRoleUseCase {
+
+    private final BuscarRoleUseCase buscarRoleUseCase;
+    private final RoleRepository roleRepository;
+
+    public RemoverPermissaoRoleUseCase(BuscarRoleUseCase buscarRoleUseCase, RoleRepository roleRepository) {
+        this.buscarRoleUseCase = buscarRoleUseCase;
+        this.roleRepository = roleRepository;
+    }
+
+    @Transactional
+    public Role removerPermissao(Long roleId, Permissao permissao){
+        Role role = buscarRoleUseCase.buscarRole(roleId);
+
+        if (!role.isAtivo()) {
+        throw new RoleInativaException("Role inativa");
+        }
+
+        if (role.getPermissoes().contains(permissao)) {
+            throw new PermissaoJaAtribuidaException("Role já possui essa permissão");
+        }
+
+        role.getPermissoes().add(permissao);
+
+        return roleRepository.save(role);
+    }
+}

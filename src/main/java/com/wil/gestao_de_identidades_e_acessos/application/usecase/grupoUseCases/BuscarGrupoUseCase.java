@@ -16,7 +16,7 @@ public class BuscarGrupoUseCase {
     }
 
     public Grupo buscarGrupoPorId(Long id) {
-        return grupoRepository.findById(id).orElseThrow(() -> new GrupoNotFoundException("Grupo não encontrado"));
+        return grupoRepository.findByIdWithRolesAndPermissions(id).orElseThrow(() -> new GrupoNotFoundException("Grupo não encontrado"));
     }
 
 }

@@ -32,13 +32,13 @@ public class GrupoAdapter implements GrupoRepository{
     }
 
     @Override
-    public Optional<Grupo> findById(Long id) {
-        return grupoJpaRepository.findById(id).map(grupo -> grupoMapper.toDomain(grupo));
+    public Optional<Grupo> findByIdWithRolesAndPermissions(Long id) {
+        return grupoJpaRepository.findByIdWithRolesAndPermissions(id).map(grupo -> grupoMapper.toDomain(grupo));
     }
 
     @Override
-    public List<Grupo> findAll() {
-        return grupoJpaRepository.findAll().stream().map(grupo -> grupoMapper.toDomain(grupo)).toList();
+    public List<Grupo> findAllWithRolesAndPermissions() {
+        return grupoJpaRepository.findAllWithRolesAndPermissions().stream().map(grupo -> grupoMapper.toDomain(grupo)).toList();
     }
 
     @Override

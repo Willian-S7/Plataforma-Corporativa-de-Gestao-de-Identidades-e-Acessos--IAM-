@@ -9,9 +9,9 @@ public interface GrupoRepository {
 
     Grupo save(Grupo grupo);
 
-    Optional<Grupo> findById(Long id);
+    List<Grupo> findAllWithRolesAndPermissions();
 
-    List<Grupo> findAll();
+    Optional<Grupo> findByIdWithRolesAndPermissions(Long id);
 
     boolean existsByNomeIgnoreCase(String nome);
 

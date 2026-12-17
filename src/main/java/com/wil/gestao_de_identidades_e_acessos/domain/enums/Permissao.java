@@ -1,0 +1,27 @@
+package com.wil.gestao_de_identidades_e_acessos.domain.enums;
+
+public enum Permissao {
+    
+    USUARIO_READ,
+    USUARIO_CREATE,
+    USUARIO_UPDATE,
+    USUARIO_ATIVAR,
+    USUARIO_DESATIVAR,
+    USUARIO_DESBLOQUEAR,
+
+    DEPARTAMENTO_READ,
+    DEPARTAMENTO_CREATE,
+    DEPARTAMENTO_UPDATE,
+
+    GRUPO_READ,
+    GRUPO_CREATE,
+    GRUPO_UPDATE,
+
+    ROLE_READ,
+    ROLE_CREATE,
+    ROLE_UPDATE,
+
+    AUDITORIA_READ,
+    RELATORIO_READ
+}
+

@@ -14,7 +14,7 @@ public class ListarGrupoUseCase {
     }
 
     public List<Grupo> listarGrupos () {
-        return grupoRepository.findAll();
+        return grupoRepository.findAllWithRolesAndPermissions();
     }
 
 }

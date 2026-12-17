@@ -17,6 +17,12 @@ import com.wil.gestao_de_identidades_e_acessos.domain.exception.grupoException.G
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.grupoException.GrupoInativoException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.grupoException.GrupoJaExistsException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.grupoException.GrupoNotFoundException;
+import com.wil.gestao_de_identidades_e_acessos.domain.exception.roleException.PermissaoJaAtribuidaException;
+import com.wil.gestao_de_identidades_e_acessos.domain.exception.roleException.PermissaoNaoAtribuidaException;
+import com.wil.gestao_de_identidades_e_acessos.domain.exception.roleException.RoleCodigoInvalidoException;
+import com.wil.gestao_de_identidades_e_acessos.domain.exception.roleException.RoleInativaException;
+import com.wil.gestao_de_identidades_e_acessos.domain.exception.roleException.RoleJaExistenteException;
+import com.wil.gestao_de_identidades_e_acessos.domain.exception.roleException.RoleNaoEncontradaException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.usuarioException.CredenciaisInvalidasException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.usuarioException.UsuarioBloqueadoException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.usuarioException.UsuarioEmailJaExisteException;
@@ -100,19 +106,11 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(UsuarioPendenteException.class)
-    public ResponseEntity<ErroResponse> TratarUsuarioInativo(UsuarioPendenteException exception) {
+    public ResponseEntity<ErroResponse> TratarUsuarioPendente(UsuarioPendenteException exception) {
         ErroResponse erro = new ErroResponse(
             HttpStatus.FORBIDDEN.value(), exception.getMessage(), Instant.now()
         );
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(erro);
-    }
-
-    @ExceptionHandler(UsuarioEmailJaExisteException.class)
-    public ResponseEntity<ErroResponse> TratarUsuarioExistsByEmail(UsuarioEmailJaExisteException exception) {
-        ErroResponse erro = new ErroResponse(
-            HttpStatus.CONFLICT.value(), exception.getMessage(), Instant.now()
-        );
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(erro);
     }
 
     @ExceptionHandler(RefreshTokenInvalidoException.class)
@@ -148,7 +146,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(GrupoJaExistsException.class)
-    public ResponseEntity<ErroResponse> TratarGrupoAtivo(GrupoJaExistsException exception) {
+    public ResponseEntity<ErroResponse> TratarGrupoJaexists(GrupoJaExistsException exception) {
         ErroResponse erro = new ErroResponse(
             HttpStatus.CONFLICT.value(), exception.getMessage(), Instant.now()
         );
@@ -161,5 +159,53 @@ public class GlobalExceptionHandler {
             HttpStatus.CONFLICT.value(), exception.getMessage(), Instant.now()
         );
         return ResponseEntity.status(HttpStatus.CONFLICT).body(erro);
+    }
+
+    @ExceptionHandler(RoleNaoEncontradaException.class)
+    public ResponseEntity<ErroResponse> TratarRoleNotFound(RoleNaoEncontradaException exception) {
+        ErroResponse erro = new ErroResponse(
+            HttpStatus.NOT_FOUND.value(), exception.getMessage(), Instant.now()
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(erro);
+    }
+    
+    @ExceptionHandler(RoleJaExistenteException.class)
+    public ResponseEntity<ErroResponse> TratarRoleJaExistente(RoleJaExistenteException exception) {
+        ErroResponse erro = new ErroResponse(
+            HttpStatus.CONFLICT.value(), exception.getMessage(), Instant.now()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(erro);
+    }
+
+    @ExceptionHandler(RoleInativaException.class)
+    public ResponseEntity<ErroResponse> TratarRoleInativa(RoleInativaException exception) {
+        ErroResponse erro = new ErroResponse(
+            HttpStatus.CONFLICT.value(), exception.getMessage(), Instant.now()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(erro);
+    }
+
+    @ExceptionHandler(PermissaoJaAtribuidaException.class)
+    public ResponseEntity<ErroResponse> TratarPermissaoJaAtribuida(PermissaoJaAtribuidaException exception) {
+        ErroResponse erro = new ErroResponse(
+            HttpStatus.CONFLICT.value(), exception.getMessage(), Instant.now()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(erro);
+    }
+
+    @ExceptionHandler(PermissaoNaoAtribuidaException.class)
+    public ResponseEntity<ErroResponse> TratarPermissaoNaoAtribuida(PermissaoNaoAtribuidaException exception) {
+        ErroResponse erro = new ErroResponse(
+            HttpStatus.CONFLICT.value(), exception.getMessage(), Instant.now()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(erro);
+    }
+
+    @ExceptionHandler(RoleCodigoInvalidoException.class)
+    public ResponseEntity<ErroResponse> TratarRoleCodigoInvalido(RoleCodigoInvalidoException exception) {
+        ErroResponse erro = new ErroResponse(
+            HttpStatus.BAD_REQUEST.value(), exception.getMessage(), Instant.now()
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(erro);
     }
 }

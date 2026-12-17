@@ -1,9 +1,12 @@
 package com.wil.gestao_de_identidades_e_acessos.presentation.controller;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,15 +18,18 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.wil.gestao_de_identidades_e_acessos.application.dto.input.AtualizarGrupoInput;
 import com.wil.gestao_de_identidades_e_acessos.application.dto.input.CriarGrupoInput;
+import com.wil.gestao_de_identidades_e_acessos.application.usecase.grupoUseCases.AdicionarRoleGrupoUseCase;
 import com.wil.gestao_de_identidades_e_acessos.application.usecase.grupoUseCases.AtivarGrupoUseCase;
 import com.wil.gestao_de_identidades_e_acessos.application.usecase.grupoUseCases.AtualizarGrupoUseCase;
 import com.wil.gestao_de_identidades_e_acessos.application.usecase.grupoUseCases.BuscarGrupoUseCase;
 import com.wil.gestao_de_identidades_e_acessos.application.usecase.grupoUseCases.CriarGrupoUseCase;
 import com.wil.gestao_de_identidades_e_acessos.application.usecase.grupoUseCases.DesativarGrupoUseCase;
 import com.wil.gestao_de_identidades_e_acessos.application.usecase.grupoUseCases.ListarGrupoUseCase;
+import com.wil.gestao_de_identidades_e_acessos.application.usecase.grupoUseCases.RemoverRoleGrupoUseCase;
 import com.wil.gestao_de_identidades_e_acessos.domain.model.Grupo;
 import com.wil.gestao_de_identidades_e_acessos.presentation.dto.request.GrupoRequest;
 import com.wil.gestao_de_identidades_e_acessos.presentation.dto.response.GrupoResponse;
+import com.wil.gestao_de_identidades_e_acessos.presentation.dto.response.RoleResponse;
 
 import jakarta.validation.Valid;
 
@@ -37,22 +43,35 @@ public class GrupoController {
     private final CriarGrupoUseCase criarGrupoUseCase;
     private final DesativarGrupoUseCase desativarGrupoUseCase;
     private final ListarGrupoUseCase listarGrupoUseCase;
-    public GrupoController(AtivarGrupoUseCase ativarGrupoUseCase, AtualizarGrupoUseCase atualizarGrupoUseCase, BuscarGrupoUseCase buscarGrupoUseCase, CriarGrupoUseCase criarGrupoUseCase, DesativarGrupoUseCase desativarGrupoUseCase, ListarGrupoUseCase listarGrupoUseCase) {
+    private final AdicionarRoleGrupoUseCase adicionarRoleGrupoUseCase;
+    private final RemoverRoleGrupoUseCase removerRoleGrupoUseCase;
+
+
+    public GrupoController(AtivarGrupoUseCase ativarGrupoUseCase, AtualizarGrupoUseCase atualizarGrupoUseCase, BuscarGrupoUseCase buscarGrupoUseCase, CriarGrupoUseCase criarGrupoUseCase, DesativarGrupoUseCase desativarGrupoUseCase, ListarGrupoUseCase listarGrupoUseCase, AdicionarRoleGrupoUseCase adicionarRoleGrupoUseCase, RemoverRoleGrupoUseCase removerRoleGrupoUseCase) {
         this.ativarGrupoUseCase = ativarGrupoUseCase;
         this.atualizarGrupoUseCase = atualizarGrupoUseCase;
         this.buscarGrupoUseCase = buscarGrupoUseCase;
         this.criarGrupoUseCase = criarGrupoUseCase;
         this.desativarGrupoUseCase = desativarGrupoUseCase;
         this.listarGrupoUseCase = listarGrupoUseCase;
+        this.adicionarRoleGrupoUseCase = adicionarRoleGrupoUseCase;
+        this.removerRoleGrupoUseCase = removerRoleGrupoUseCase;
     }
 
     private GrupoResponse toDTO(Grupo grupo){
+
+        Set<RoleResponse> roles = grupo.getRoles().stream().map(role -> new RoleResponse(
+            role.getId(), role.getCodigo(), role.getNome(), role.getDescricao(),
+            role.isAtivo(), role.getDataCriacao(), role.getPermissoes()
+        )).collect(Collectors.toSet());
+
         return new GrupoResponse(
             grupo.getId(),
             grupo.getNome(),
             grupo.getDescricao(),
             grupo.isAtivo(),
-            grupo.getDataCriacao()
+            grupo.getDataCriacao(),
+            roles
         );
     }
 
@@ -97,6 +116,18 @@ public class GrupoController {
     @PatchMapping("/{id}/desativar")
     public ResponseEntity<GrupoResponse> desativarGrupo(@PathVariable Long id){
         Grupo grupo = desativarGrupoUseCase.desativarGrupo(id);
+        return ResponseEntity.ok(toDTO(grupo));
+    }
+
+    @PutMapping("/{grupoId}/roles/{roleId}")
+    public ResponseEntity<GrupoResponse> adicionarRole(@PathVariable Long grupoId, @PathVariable Long roleId) {
+        Grupo grupo = adicionarRoleGrupoUseCase.adicionarRole(grupoId, roleId);
+        return ResponseEntity.ok(toDTO(grupo));
+    }
+
+    @DeleteMapping("/{grupoId}/roles/{roleId}")
+    public ResponseEntity<GrupoResponse> removerRole(@PathVariable Long grupoId, @PathVariable Long roleId) {
+        Grupo grupo = removerRoleGrupoUseCase.removerRole(grupoId, roleId);
         return ResponseEntity.ok(toDTO(grupo));
     }
 }
