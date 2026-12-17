@@ -1,6 +1,7 @@
 package com.wil.gestao_de_identidades_e_acessos.domain.model;
 
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.Set;
 
 public class Grupo {
@@ -10,7 +11,7 @@ public class Grupo {
     private String descricao;
     private boolean ativo;
     private Instant dataCriacao;
-    private Set<Role> roles;
+    private Set<Role> roles = new HashSet<>();
     
     public Long getId() {
         return id;

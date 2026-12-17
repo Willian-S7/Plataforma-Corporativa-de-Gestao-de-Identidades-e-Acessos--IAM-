@@ -2,6 +2,8 @@ package com.wil.gestao_de_identidades_e_acessos.application.usecase.grupoUseCase
 
 import java.time.Instant;
 
+import org.springframework.stereotype.Service;
+
 import com.wil.gestao_de_identidades_e_acessos.application.dto.input.CriarGrupoInput;
 import com.wil.gestao_de_identidades_e_acessos.application.port.GrupoRepository;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.grupoException.GrupoJaExistsException;
@@ -9,6 +11,7 @@ import com.wil.gestao_de_identidades_e_acessos.domain.model.Grupo;
 
 import jakarta.transaction.Transactional;
 
+@Service
 public class CriarGrupoUseCase {
 
     private final GrupoRepository grupoRepository;

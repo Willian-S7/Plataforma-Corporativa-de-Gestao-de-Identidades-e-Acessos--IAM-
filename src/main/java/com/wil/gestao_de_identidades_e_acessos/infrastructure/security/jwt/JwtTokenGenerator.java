@@ -1,6 +1,6 @@
 package com.wil.gestao_de_identidades_e_acessos.infrastructure.security.jwt;
 
-import java.nio.charset.StandardCharsets;
+import java.nio.charset.Charset;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Date;
@@ -71,7 +71,7 @@ public class JwtTokenGenerator implements TokenGenerator {
 
         try{
             SignedJWT jwt = new SignedJWT(header, claims);
-            jwt.sign(new MACSigner(jwtKey.getBytes(StandardCharsets.UTF_32)));
+            jwt.sign(new MACSigner(jwtKey.getBytes(Charset.forName("UTF-32"))));
             return new TokenOutput(jwt.serialize(), expiracao);
 
         } catch (JOSEException erro) {

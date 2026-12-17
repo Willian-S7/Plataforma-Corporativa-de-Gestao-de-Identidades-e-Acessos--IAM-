@@ -1,6 +1,5 @@
 package com.wil.gestao_de_identidades_e_acessos.infrastructure.persistence.mapper;
 
-import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 

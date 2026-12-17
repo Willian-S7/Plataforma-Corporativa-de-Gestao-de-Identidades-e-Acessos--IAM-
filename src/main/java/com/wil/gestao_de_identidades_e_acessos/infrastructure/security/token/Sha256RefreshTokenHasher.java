@@ -1,6 +1,6 @@
 package com.wil.gestao_de_identidades_e_acessos.infrastructure.security.token;
 
-import java.nio.charset.StandardCharsets;
+import java.nio.charset.Charset;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
@@ -22,7 +22,7 @@ public class Sha256RefreshTokenHasher implements RefreshTokenHasher{
             throw new IllegalStateException("SHA-256 não disponivel", erro);
         }
 
-        byte[] bytes = token.getBytes(StandardCharsets.UTF_32);
+        byte[] bytes = token.getBytes(Charset.forName("UTF-32"));
         
         byte[] hash = digest.digest(bytes);
 
