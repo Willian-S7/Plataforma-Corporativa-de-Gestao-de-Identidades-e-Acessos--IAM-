@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -65,6 +66,7 @@ public class DepartamentoController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('DEPARTAMENTO_CREATE')")
     public ResponseEntity<DepartamentoResponse> criarDepartamento(@RequestBody @Valid DepartamentoRequest request) {
         CriarDepartamentoInput input = new CriarDepartamentoInput(
             request.nome(),
@@ -77,6 +79,7 @@ public class DepartamentoController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('DEPARTAMENTO_READ')")
     public ResponseEntity<List<DepartamentoResponse>> listarDepartamentos(){
       List<Departamento> departamentos = listarDepartamentosUseCase.listarDepartamentos();
       
@@ -86,6 +89,7 @@ public class DepartamentoController {
     }
 
     @GetMapping ("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('DEPARTAMENTO_READ')")
     public ResponseEntity<DepartamentoResponse> buscarDepartamento(@PathVariable Long id) {
         Departamento departamento = buscarDepartamentoUseCase.buscarDepartamentoById(id);
 
@@ -93,6 +97,7 @@ public class DepartamentoController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('DEPARTAMENTO_UPDATE')")
     public ResponseEntity<DepartamentoResponse> atualizarDepartamento(@PathVariable Long id, @RequestBody @Valid DepartamentoRequest request) {
         AtualizarDepartamentoInput input = new AtualizarDepartamentoInput(
             request.nome(),
@@ -105,12 +110,14 @@ public class DepartamentoController {
     }
 
     @PatchMapping ("/{id}/desativar")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('DEPARTAMENTO_UPDATE')")
     public ResponseEntity<DepartamentoResponse> desativarDepartamento(@PathVariable Long id) {
         Departamento departamento = desativarDepartamentoUseCase.desativarDepartamento(id);
         return ResponseEntity.ok(toDTO(departamento));
     }
 
     @PatchMapping ("/{id}/ativar")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('DEPARTAMENTO_UPDATE')")
     public ResponseEntity<DepartamentoResponse> ativarDepartamento(@PathVariable Long id) {
         Departamento departamento = ativarDepartamentoUseCase.ativarDepartamento(id);
         return ResponseEntity.ok(toDTO(departamento));

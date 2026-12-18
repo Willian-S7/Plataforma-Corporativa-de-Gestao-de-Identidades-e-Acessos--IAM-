@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -70,6 +71,7 @@ public class RoleController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ROLE_CREATE')")
     public ResponseEntity<RoleResponse> criarRole(@RequestBody @Valid RoleRequest request) {
         CriarRoleInput input = new CriarRoleInput(request.codigo(), request.nome(), request.descricao());
         Role role = criarRoleUseCase.criarRole(input);
@@ -77,18 +79,21 @@ public class RoleController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ROLE_READ')")
     public ResponseEntity<List<RoleResponse>> listarRoles(){
         List<RoleResponse> lista = listarRoleUseCase.listarRole().stream().map(role -> toDTO(role)).toList();
         return ResponseEntity.ok(lista);
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ROLE_READ')")
     public ResponseEntity<RoleResponse> buscarRole(@PathVariable Long id) {
         Role role = buscarRoleUseCase.buscarRole(id);
         return ResponseEntity.ok(toDTO(role));
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ROLE_UPDATE')")
     public ResponseEntity<RoleResponse> atualizarRole(@PathVariable Long id, @RequestBody @Valid RoleRequest request) {
         AtualizarRoleInput input = new AtualizarRoleInput(id, request.codigo(), request.nome(), request.descricao());
         Role role = atualizarRoleUseCase.atualizarRole(input);
@@ -96,24 +101,28 @@ public class RoleController {
     }
 
     @PatchMapping("/{id}/ativar")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<RoleResponse> ativarRole(@PathVariable Long id) {
         Role role = ativarRoleUseCase.ativarRole(id);
         return ResponseEntity.ok(toDTO(role));
     }
 
     @PatchMapping("/{id}/desativar")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<RoleResponse> desativarRole(@PathVariable Long id) {
         Role role = desativarRoleUseCase.desativarRole(id);
         return ResponseEntity.ok(toDTO(role));
     }
 
     @PutMapping("/{id}/permissoes/{permissao}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<RoleResponse> adicionarPermissao(@PathVariable Long id, @PathVariable Permissao permissao) {
         Role role = adicionarPermissaoRoleUseCase.adicionarPermissao(id, permissao);
         return ResponseEntity.ok(toDTO(role));
     }
 
     @DeleteMapping("/{id}/permissoes/{permissao}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<RoleResponse> removerPermissao(@PathVariable Long id, @PathVariable Permissao permissao) {
         Role role = removerPermissaoRoleUseCase.removerPermissao(id, permissao);
         return ResponseEntity.ok(toDTO(role));

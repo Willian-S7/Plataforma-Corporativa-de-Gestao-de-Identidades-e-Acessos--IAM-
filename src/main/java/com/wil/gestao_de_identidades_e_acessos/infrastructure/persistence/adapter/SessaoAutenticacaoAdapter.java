@@ -1,5 +1,6 @@
 package com.wil.gestao_de_identidades_e_acessos.infrastructure.persistence.adapter;
 
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -32,5 +33,21 @@ public class SessaoAutenticacaoAdapter implements SessaoAutenticacaoRepository {
     @Override
     public Optional<SessaoAutenticacao> findById(UUID idSessao) {
         return sessaoAutenticacaoJpaRepository.findById(idSessao).map(sessao -> sessaoAutenticacaoMapper.toDomain(sessao));
+    }
+
+    @Override
+    public Optional<SessaoAutenticacao> findByIdForUpdate(UUID idSessao) {
+        return sessaoAutenticacaoJpaRepository.findByIdForUpdate(idSessao)
+        .map(sessao -> sessaoAutenticacaoMapper.toDomain(sessao));
+    }
+
+    @Override
+    public int revogarSessoesAtivasPorUsuario(Long usuarioId, Instant agora) {
+        return sessaoAutenticacaoJpaRepository.revogarSessoesAtivasPorUsuario(usuarioId, agora);
+    }
+
+    @Override
+    public Optional<Long> buscarUsuarioIdPorSessaoId(UUID sessaoId) {
+        return  sessaoAutenticacaoJpaRepository.buscarUsuarioIdPorSessaoId(sessaoId);
     }
 }

@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -82,6 +83,7 @@ public class UsuarioController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('USUARIO_CREATE')")
     public ResponseEntity<UsuarioResponse> criarUsuario(@RequestHeader("Idempotency-Key") String idempotencyKey,
         @RequestBody @Valid UsuarioRequest request) {
         CriarUsuarioInput input = new CriarUsuarioInput(
@@ -97,6 +99,7 @@ public class UsuarioController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('USUARIO_UPDATE')")
     public ResponseEntity<UsuarioResponse> atualizarUsuario(@PathVariable Long id, @RequestBody @Valid AtualizarUsuarioRequest request) {
         AtualizarUsuarioInput input = new AtualizarUsuarioInput(
             request.nome(),
@@ -109,41 +112,48 @@ public class UsuarioController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('USUARIO_READ')")
     public ResponseEntity<List<UsuarioResponse>> listarUsuarios() {
         return ResponseEntity.ok(listarUsuarioUseCase.listarUsuarios().stream().map(usuario -> toDTO(usuario)).toList());
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('USUARIO_READ')")
     public ResponseEntity<UsuarioResponse> buscarUsuario(@PathVariable Long id) {
         Usuario usuario = buscarUsuarioUseCase.buscarUsuario(id);
         return ResponseEntity.ok(toDTO(usuario));
     }
 
     @PatchMapping("/{id}/ativar")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('USUARIO_ATIVAR')")
     public ResponseEntity<UsuarioResponse> ativarUsuario(@PathVariable Long id) {
         Usuario usuario = ativarUsuarioUseCase.ativarUsuario(id);
         return ResponseEntity.ok(toDTO(usuario));
     }
 
     @PatchMapping("/{id}/desativar")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('USUARIO_DESATIVAR')")
     public ResponseEntity<UsuarioResponse> desativarUsuario(@PathVariable Long id) {
         Usuario usuario = desativarUsuarioUseCase.desativarUsuario(id);
         return ResponseEntity.ok(toDTO(usuario));
     }
 
     @PatchMapping("/{id}/desbloquear")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('USUARIO_DESBLOQUEAR')")
     public ResponseEntity<UsuarioResponse> desbloquearUsuario(@PathVariable Long id){
         Usuario usuario = desbloquearUsuarioUseCase.desbloquearUsuario(id);
         return ResponseEntity.ok(toDTO(usuario));
     }
 
     @PutMapping("/{usuarioId}/grupos/{grupoId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> adicionarGrupo(@PathVariable Long usuarioId, @PathVariable Long grupoId) {
         adicionarGrupoUsuarioUseCase.adicionarGrupo(usuarioId, grupoId);
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{usuarioId}/grupos/{grupoId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> removerGrupo(@PathVariable Long usuarioId, @PathVariable Long grupoId) {
         removerGrupoUsuarioUseCase.removerGrupo(usuarioId, grupoId);
         return ResponseEntity.noContent().build();

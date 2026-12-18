@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import com.wil.gestao_de_identidades_e_acessos.application.dto.input.TokenSubject;
 import com.wil.gestao_de_identidades_e_acessos.application.dto.output.AutenticarUsuarioOutput;
+import com.wil.gestao_de_identidades_e_acessos.application.dto.output.CriarRefreshTokenOutput;
 import com.wil.gestao_de_identidades_e_acessos.application.dto.output.TokenOutput;
 import com.wil.gestao_de_identidades_e_acessos.application.port.AutorizacaoRepository;
 import com.wil.gestao_de_identidades_e_acessos.application.port.TokenGenerator;
@@ -45,12 +46,13 @@ public class EmitirTokensUseCase {
 
         TokenOutput tokenOutput = tokenGenerator.gerar(subject);
 
-        String refreshToken = criarRefreshTokenUseCase.criarRefreshToken(sessao);
+        CriarRefreshTokenOutput refreshToken = criarRefreshTokenUseCase.criarRefreshToken(sessao);
         
 
         AutenticarUsuarioOutput token = new AutenticarUsuarioOutput(
             tokenOutput.acessToken(),
-            refreshToken, tokenOutput.expiresAt()
+            refreshToken.refreshToken(), 
+            tokenOutput.expiresAt()
         );
 
         return token;

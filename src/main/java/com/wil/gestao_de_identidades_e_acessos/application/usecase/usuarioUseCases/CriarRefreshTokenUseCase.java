@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.wil.gestao_de_identidades_e_acessos.application.dto.output.CriarRefreshTokenOutput;
 import com.wil.gestao_de_identidades_e_acessos.application.port.RefreshTokenGenerator;
 import com.wil.gestao_de_identidades_e_acessos.application.port.RefreshTokenHasher;
 import com.wil.gestao_de_identidades_e_acessos.application.port.RefreshTokenRepository;
@@ -35,7 +36,7 @@ public class CriarRefreshTokenUseCase {
     }
 
     @Transactional
-    public String criarRefreshToken(SessaoAutenticacao sessao) {
+    public CriarRefreshTokenOutput criarRefreshToken(SessaoAutenticacao sessao) {
         Instant agora = Instant.now();
 
         if(!sessao.estaAtiva(agora)){
@@ -57,7 +58,7 @@ public class CriarRefreshTokenUseCase {
         RefreshToken refreshToken = new RefreshToken(idRefreshToken, sessao.getId(), tokenHash, agora, expiracao);
 
         refreshTokenRepository.save(refreshToken);
-        return token;
+        return new CriarRefreshTokenOutput(idRefreshToken, token);
     }
 
 }

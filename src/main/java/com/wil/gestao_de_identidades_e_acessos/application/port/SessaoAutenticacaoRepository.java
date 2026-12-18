@@ -1,5 +1,6 @@
 package com.wil.gestao_de_identidades_e_acessos.application.port;
 
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -11,4 +12,9 @@ public interface SessaoAutenticacaoRepository {
 
     Optional<SessaoAutenticacao> findById(UUID idSessao);
 
+    Optional<SessaoAutenticacao> findByIdForUpdate(UUID idSessao);
+
+    int revogarSessoesAtivasPorUsuario(Long usuarioId, Instant agora);
+
+    Optional<Long> buscarUsuarioIdPorSessaoId(UUID sessaoId);
 }

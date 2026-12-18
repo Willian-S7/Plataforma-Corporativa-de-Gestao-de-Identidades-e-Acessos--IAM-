@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -76,6 +77,7 @@ public class GrupoController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('GRUPO_CREATE')")
     public ResponseEntity<GrupoResponse> criarGrupo(@RequestBody @Valid GrupoRequest request) {
         CriarGrupoInput input = new CriarGrupoInput(
             request.nome(),
@@ -86,6 +88,7 @@ public class GrupoController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('GRUPO_READ')")
     public ResponseEntity<List<GrupoResponse>> listarGrupos() {
         List<GrupoResponse> lista = listarGrupoUseCase.listarGrupos().stream().map(grupo -> toDTO(grupo)).toList();
 
@@ -93,12 +96,14 @@ public class GrupoController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('GRUPO_READ')")
     public ResponseEntity<GrupoResponse> buscarGrupo(@PathVariable Long id) {
         Grupo grupo = buscarGrupoUseCase.buscarGrupoPorId(id);
         return ResponseEntity.ok(toDTO(grupo));
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('GRUPO_UPDATE')")
     public ResponseEntity<GrupoResponse> atualizarGrupo(@PathVariable Long id, @RequestBody @Valid GrupoRequest request) {
         AtualizarGrupoInput input = new AtualizarGrupoInput(
             id, request.nome(), request.descricao()
@@ -108,24 +113,28 @@ public class GrupoController {
     }
 
     @PatchMapping("/{id}/ativar")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<GrupoResponse> ativarGrupo(@PathVariable Long id){
         Grupo grupo = ativarGrupoUseCase.ativarGrupo(id);
         return ResponseEntity.ok(toDTO(grupo));
     }
 
     @PatchMapping("/{id}/desativar")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<GrupoResponse> desativarGrupo(@PathVariable Long id){
         Grupo grupo = desativarGrupoUseCase.desativarGrupo(id);
         return ResponseEntity.ok(toDTO(grupo));
     }
 
     @PutMapping("/{grupoId}/roles/{roleId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<GrupoResponse> adicionarRole(@PathVariable Long grupoId, @PathVariable Long roleId) {
         Grupo grupo = adicionarRoleGrupoUseCase.adicionarRole(grupoId, roleId);
         return ResponseEntity.ok(toDTO(grupo));
     }
 
     @DeleteMapping("/{grupoId}/roles/{roleId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<GrupoResponse> removerRole(@PathVariable Long grupoId, @PathVariable Long roleId) {
         Grupo grupo = removerRoleGrupoUseCase.removerRole(grupoId, roleId);
         return ResponseEntity.ok(toDTO(grupo));
