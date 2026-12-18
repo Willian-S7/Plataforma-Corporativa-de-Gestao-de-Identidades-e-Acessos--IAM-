@@ -21,4 +21,11 @@ public interface UsuarioRepository {
 
     Optional<Usuario> findByIdForUpdate(Long id);
 
+    Optional<Usuario> findByIdWithGroups(Long id);
+
+    void adicionarGrupo(Long usuarioId, Long grupoId);
+
+    void removerGrupo(Long usuarioId, Long grupoId);
+
+    boolean existsByIdAndGruposId(Long usuarioId, Long grupoId);
 }

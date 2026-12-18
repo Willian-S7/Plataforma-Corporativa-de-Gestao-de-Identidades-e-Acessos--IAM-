@@ -1,6 +1,8 @@
 package com.wil.gestao_de_identidades_e_acessos.infrastructure.persistence.entity;
 
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 
 import com.wil.gestao_de_identidades_e_acessos.domain.enums.StatusUsuario;
 
@@ -8,9 +10,13 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
 @Entity
@@ -48,6 +54,10 @@ public class UsuarioEntity {
 
     @Column (name = "departamento_id", nullable = false)
     private Long departamentoId;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "usuario_grupo", joinColumns = @JoinColumn(name = "usuario_id"), inverseJoinColumns = @JoinColumn(name = "grupo_id"))
+    private Set<GrupoEntity> grupos = new HashSet<>();
 
     public Long getId() {
         return id;
@@ -109,6 +119,13 @@ public class UsuarioEntity {
     public void setDepartamentoId(Long departamentoId) {
         this.departamentoId = departamentoId;
     }
+    public Set<GrupoEntity> getGrupos() {
+        return grupos;
+    }
+    public void setGrupos(Set<GrupoEntity> grupos) {
+        this.grupos = grupos;
+    }
+
     public UsuarioEntity() {
     }
 

@@ -15,6 +15,7 @@ import com.wil.gestao_de_identidades_e_acessos.domain.exception.departamentoExce
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.departamentoException.DepartamentoNotFoundException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.grupoException.GrupoAtivoException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.grupoException.GrupoInativoException;
+import com.wil.gestao_de_identidades_e_acessos.domain.exception.grupoException.GrupoJaAtribuidoUsuarioException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.grupoException.GrupoJaExistsException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.grupoException.GrupoNotFoundException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.roleException.PermissaoJaAtribuidaException;
@@ -207,5 +208,13 @@ public class GlobalExceptionHandler {
             HttpStatus.BAD_REQUEST.value(), exception.getMessage(), Instant.now()
         );
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(erro);
+    }
+
+    @ExceptionHandler(GrupoJaAtribuidoUsuarioException.class)
+    public ResponseEntity<ErroResponse> TratarGrupoJaAtribuido(GrupoJaAtribuidoUsuarioException exception) {
+        ErroResponse erro = new ErroResponse(
+            HttpStatus.CONFLICT.value(), exception.getMessage(), Instant.now()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(erro);
     }
 }

@@ -1,6 +1,8 @@
 package com.wil.gestao_de_identidades_e_acessos.domain.model;
 
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 
 import com.wil.gestao_de_identidades_e_acessos.domain.enums.StatusUsuario;
 
@@ -16,6 +18,9 @@ public class Usuario {
     private Instant dataCriacao;
     private Instant dataAtualizacao;
     private Long departamentoId;
+
+    private Set<Grupo> grupos = new HashSet<>();
+    
     public Long getId() {
         return id;
     }
@@ -76,7 +81,13 @@ public class Usuario {
     public void setDepartamentoId(Long departamentoId) {
         this.departamentoId = departamentoId;
     }
-    public Usuario() {
+    public Set<Grupo> getGrupos() {
+        return grupos;
+    }
+    public void setGrupos(Set<Grupo> grupos) {
+        this.grupos = grupos;
     }
 
+    public Usuario() {
+    }
 }

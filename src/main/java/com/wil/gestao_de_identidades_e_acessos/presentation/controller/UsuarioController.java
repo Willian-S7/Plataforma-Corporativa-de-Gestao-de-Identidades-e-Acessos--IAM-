@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.wil.gestao_de_identidades_e_acessos.application.dto.input.AtualizarUsuarioInput;
 import com.wil.gestao_de_identidades_e_acessos.application.dto.input.CriarUsuarioInput;
+import com.wil.gestao_de_identidades_e_acessos.application.usecase.usuarioUseCases.AdicionarGrupoUsuarioUseCase;
 import com.wil.gestao_de_identidades_e_acessos.application.usecase.usuarioUseCases.AtivarUsuarioUseCase;
 import com.wil.gestao_de_identidades_e_acessos.application.usecase.usuarioUseCases.AtualizarUsuarioUseCase;
 import com.wil.gestao_de_identidades_e_acessos.application.usecase.usuarioUseCases.BuscarUsuarioUseCase;
@@ -23,6 +25,7 @@ import com.wil.gestao_de_identidades_e_acessos.application.usecase.usuarioUseCas
 import com.wil.gestao_de_identidades_e_acessos.application.usecase.usuarioUseCases.DesativarUsuarioUseCase;
 import com.wil.gestao_de_identidades_e_acessos.application.usecase.usuarioUseCases.DesbloquearUsuarioUseCase;
 import com.wil.gestao_de_identidades_e_acessos.application.usecase.usuarioUseCases.ListarUsuarioUseCase;
+import com.wil.gestao_de_identidades_e_acessos.application.usecase.usuarioUseCases.RemoverGrupoUsuarioUseCase;
 import com.wil.gestao_de_identidades_e_acessos.domain.model.Usuario;
 import com.wil.gestao_de_identidades_e_acessos.presentation.dto.request.AtualizarUsuarioRequest;
 import com.wil.gestao_de_identidades_e_acessos.presentation.dto.request.UsuarioRequest;
@@ -41,6 +44,8 @@ public class UsuarioController {
     private final DesativarUsuarioUseCase desativarUsuarioUseCase;
     private final DesbloquearUsuarioUseCase desbloquearUsuarioUseCase;
     private final ListarUsuarioUseCase listarUsuarioUseCase;
+    private final AdicionarGrupoUsuarioUseCase adicionarGrupoUsuarioUseCase;
+    private final RemoverGrupoUsuarioUseCase removerGrupoUsuarioUseCase;
 
     public UsuarioController(
         AtivarUsuarioUseCase ativarUsuarioUseCase,
@@ -49,7 +54,9 @@ public class UsuarioController {
         CriarUsuarioUseCase criarUsuarioUseCase,
         DesativarUsuarioUseCase desativarUsuarioUseCase,
         DesbloquearUsuarioUseCase desbloquearUsuarioUseCase,
-        ListarUsuarioUseCase listarUsuarioUseCase
+        ListarUsuarioUseCase listarUsuarioUseCase,
+        AdicionarGrupoUsuarioUseCase adicionarGrupoUsuarioUseCase,
+        RemoverGrupoUsuarioUseCase removerGrupoUsuarioUseCase
     ){
         this.ativarUsuarioUseCase = ativarUsuarioUseCase;
         this.atualizarUsuarioUseCase = atualizarUsuarioUseCase;
@@ -58,6 +65,8 @@ public class UsuarioController {
         this.desativarUsuarioUseCase = desativarUsuarioUseCase;
         this.desbloquearUsuarioUseCase = desbloquearUsuarioUseCase;
         this.listarUsuarioUseCase = listarUsuarioUseCase;
+        this.adicionarGrupoUsuarioUseCase = adicionarGrupoUsuarioUseCase;
+        this.removerGrupoUsuarioUseCase = removerGrupoUsuarioUseCase;
     }
 
     private UsuarioResponse toDTO(Usuario usuario) {
@@ -128,5 +137,15 @@ public class UsuarioController {
         return ResponseEntity.ok(toDTO(usuario));
     }
 
+    @PutMapping("/{usuarioId}/grupos/{grupoId}")
+    public ResponseEntity<Void> adicionarGrupo(@PathVariable Long usuarioId, @PathVariable Long grupoId) {
+        adicionarGrupoUsuarioUseCase.adicionarGrupo(usuarioId, grupoId);
+        return ResponseEntity.noContent().build();
+    }
 
+    @DeleteMapping("/{usuarioId}/grupos/{grupoId}")
+    public ResponseEntity<Void> removerGrupo(@PathVariable Long usuarioId, @PathVariable Long grupoId) {
+        removerGrupoUsuarioUseCase.removerGrupo(usuarioId, grupoId);
+        return ResponseEntity.noContent().build();
+    }
 }

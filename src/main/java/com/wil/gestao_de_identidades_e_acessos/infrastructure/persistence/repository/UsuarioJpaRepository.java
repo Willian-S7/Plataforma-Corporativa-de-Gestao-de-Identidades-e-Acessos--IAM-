@@ -22,5 +22,14 @@ public interface UsuarioJpaRepository extends JpaRepository<UsuarioEntity, Long>
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT usu FROM UsuarioEntity usu WHERE usu.id = :id")
     Optional<UsuarioEntity> findByIdForUpdate(@Param("id") Long id);
-    
+
+    @Query("""
+        SELECT DISTINCT usuario FROM UsuarioEntity usuario
+        LEFT JOIN FETCH usuario.grupos grupo
+        LEFT JOIN FETCH grupo.roles role
+        LEFT JOIN FETCH role.permissoes
+        WHERE usuario.id = :id""")
+    Optional<UsuarioEntity> findByIdWithGroups(@Param("id") Long id);
+
+    boolean existsByIdAndGruposId(Long usuarioId, Long grupoId);    
 }

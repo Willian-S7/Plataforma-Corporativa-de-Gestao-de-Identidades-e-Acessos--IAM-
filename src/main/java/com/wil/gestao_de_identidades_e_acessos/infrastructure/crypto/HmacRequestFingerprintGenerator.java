@@ -1,5 +1,6 @@
 package com.wil.gestao_de_identidades_e_acessos.infrastructure.crypto;
 
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
@@ -37,7 +38,7 @@ public class HmacRequestFingerprintGenerator implements RequestFingerprintGenera
             mac.init(secretKeySpec);
 
             byte[] hmacBYTES = mac.doFinal(requestFingerprintDataSerializer.serialize(input)
-            .getBytes(StandardCharsets.UTF_32));
+            .getBytes(Charset.forName("UTF-32")));
 
             HexFormat hexFormat = HexFormat.of();
 

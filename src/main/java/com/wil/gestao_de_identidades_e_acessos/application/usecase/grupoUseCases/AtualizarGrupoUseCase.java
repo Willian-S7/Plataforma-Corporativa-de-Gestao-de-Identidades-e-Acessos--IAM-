@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import com.wil.gestao_de_identidades_e_acessos.application.dto.input.AtualizarGrupoInput;
 import com.wil.gestao_de_identidades_e_acessos.application.port.GrupoRepository;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.grupoException.GrupoInativoException;
+import com.wil.gestao_de_identidades_e_acessos.domain.exception.grupoException.GrupoJaExistsException;
 import com.wil.gestao_de_identidades_e_acessos.domain.model.Grupo;
 
 import jakarta.transaction.Transactional;
@@ -25,8 +26,14 @@ public class AtualizarGrupoUseCase {
 
         Grupo grupo = buscarGrupoUseCase.buscarGrupoPorId(input.id());
 
+        boolean duplicidade = grupoRepository.existsByNomeIgnoreCaseAndIdNot(input.nome(), input.id());
+
         if(!grupo.isAtivo()) {
             throw new GrupoInativoException("Grupo está inativo");
+        }
+
+        if (duplicidade){
+            throw new GrupoJaExistsException("Grupo já existe");
         }
 
         grupo.setNome(input.nome());
