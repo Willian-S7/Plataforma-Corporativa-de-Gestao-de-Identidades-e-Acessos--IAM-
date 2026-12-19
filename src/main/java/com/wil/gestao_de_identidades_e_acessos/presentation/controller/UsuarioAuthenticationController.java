@@ -5,16 +5,20 @@ import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.wil.gestao_de_identidades_e_acessos.application.dto.input.AlterarSenhaInput;
 import com.wil.gestao_de_identidades_e_acessos.application.dto.input.AutenticarUsuarioInput;
 import com.wil.gestao_de_identidades_e_acessos.application.dto.output.AutenticarUsuarioOutput;
+import com.wil.gestao_de_identidades_e_acessos.application.usecase.usuarioUseCases.AlterarSenhaUseCase;
 import com.wil.gestao_de_identidades_e_acessos.application.usecase.usuarioUseCases.AutenticarUsuarioUseCase;
 import com.wil.gestao_de_identidades_e_acessos.application.usecase.usuarioUseCases.RenovarTokensUseCase;
 import com.wil.gestao_de_identidades_e_acessos.application.usecase.usuarioUseCases.RevogarSessaoAutenticacaoUseCase;
+import com.wil.gestao_de_identidades_e_acessos.presentation.dto.request.AlterarSenhaRequest;
 import com.wil.gestao_de_identidades_e_acessos.presentation.dto.request.AutenticarUsuarioRequest;
 import com.wil.gestao_de_identidades_e_acessos.presentation.dto.request.RenovarTokensRequest;
 import com.wil.gestao_de_identidades_e_acessos.presentation.dto.response.TokenResponse;
@@ -28,11 +32,13 @@ public class UsuarioAuthenticationController {
     private final AutenticarUsuarioUseCase autenticarUsuarioUseCase;
     private final RevogarSessaoAutenticacaoUseCase revogarSessaoAutenticacaoUseCase;
     private final RenovarTokensUseCase renovarTokensUseCase;
+    private final AlterarSenhaUseCase alterarSenhaUseCase;
 
-    public UsuarioAuthenticationController(AutenticarUsuarioUseCase autenticarUsuarioUseCase, RevogarSessaoAutenticacaoUseCase revogarSessaoAutenticacaoUseCase, RenovarTokensUseCase renovarTokensUsecase) {
+    public UsuarioAuthenticationController(AutenticarUsuarioUseCase autenticarUsuarioUseCase, RevogarSessaoAutenticacaoUseCase revogarSessaoAutenticacaoUseCase, RenovarTokensUseCase renovarTokensUsecase, AlterarSenhaUseCase alterarSenhaUseCase) {
         this.autenticarUsuarioUseCase = autenticarUsuarioUseCase;
         this.revogarSessaoAutenticacaoUseCase = revogarSessaoAutenticacaoUseCase;
         this.renovarTokensUseCase = renovarTokensUsecase;
+        this.alterarSenhaUseCase = alterarSenhaUseCase;
     }
 
     private TokenResponse toDTO(AutenticarUsuarioOutput output) {
@@ -74,6 +80,17 @@ public class UsuarioAuthenticationController {
         AutenticarUsuarioOutput token = renovarTokensUseCase.renovar(request.refreshToken());
 
         return ResponseEntity.ok(toDTO(token));
+    }
+
+    @PatchMapping("/senha")
+    public ResponseEntity<Void> alterarSenha(@AuthenticationPrincipal Jwt jwt, @RequestBody @Valid AlterarSenhaRequest request) {
+
+        Long usuarioId = Long.parseLong(jwt.getSubject());
+
+        AlterarSenhaInput input = new AlterarSenhaInput(usuarioId, request.senhaAtual(), request.novaSenha());
+
+        alterarSenhaUseCase.alterarSenha(input);
+        return ResponseEntity.noContent().build();
     }
 
 }

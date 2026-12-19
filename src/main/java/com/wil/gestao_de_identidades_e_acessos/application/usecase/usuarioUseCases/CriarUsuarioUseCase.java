@@ -9,6 +9,7 @@ import com.wil.gestao_de_identidades_e_acessos.application.port.IdempotencyRepos
 import com.wil.gestao_de_identidades_e_acessos.application.port.PasswordHasherUsuario;
 import com.wil.gestao_de_identidades_e_acessos.application.port.RequestFingerprintGenerator;
 import com.wil.gestao_de_identidades_e_acessos.application.port.UsuarioRepository;
+import com.wil.gestao_de_identidades_e_acessos.application.service.PoliticaSenhaService;
 import com.wil.gestao_de_identidades_e_acessos.application.usecase.departamentoUseCases.BuscarDepartamentoUseCase;
 import com.wil.gestao_de_identidades_e_acessos.domain.enums.StatusUsuario;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.departamentoException.DepartamentoInativoException;
@@ -27,13 +28,15 @@ public class CriarUsuarioUseCase {
     private final BuscarDepartamentoUseCase buscarDepartamentoUseCase;
     private final IdempotencyRepository idempotencyRepository;
     private final RequestFingerprintGenerator requestFingerprintGenerator;
+    private final PoliticaSenhaService politicaSenhaService;
 
-    public CriarUsuarioUseCase(UsuarioRepository usuarioRepository, PasswordHasherUsuario passwordHasherUsuario, BuscarDepartamentoUseCase buscarDepartamentoUseCase, IdempotencyRepository idempotencyRepository, RequestFingerprintGenerator requestFingerprintGenerator) {
+    public CriarUsuarioUseCase(UsuarioRepository usuarioRepository, PasswordHasherUsuario passwordHasherUsuario, BuscarDepartamentoUseCase buscarDepartamentoUseCase, IdempotencyRepository idempotencyRepository, RequestFingerprintGenerator requestFingerprintGenerator, PoliticaSenhaService politicaSenhaService) {
         this.usuarioRepository = usuarioRepository;
         this.passwordHasherUsuario = passwordHasherUsuario;
         this.buscarDepartamentoUseCase = buscarDepartamentoUseCase;
         this.idempotencyRepository = idempotencyRepository;
         this.requestFingerprintGenerator = requestFingerprintGenerator;
+        this.politicaSenhaService = politicaSenhaService;
     }
 
     @Transactional
@@ -48,7 +51,7 @@ public class CriarUsuarioUseCase {
             .orElseThrow(() -> new IllegalStateException("Chave de idempotência não encontrada."));
 
                 if(!exists.getFingerPrint().equals(fingerprint)) {
-                    throw new IdempotencyKeyReutilizadaException("A chave já foi utilizada em outra sessão");
+                    throw new IdempotencyKeyReutilizadaException("A chave de idempotência já foi utilizada em outra requisição com dados diferentes");
                 }
 
                 if(exists.getUsuarioId() == null) {
@@ -57,6 +60,8 @@ public class CriarUsuarioUseCase {
 
                 return usuarioRepository.findById(exists.getUsuarioId()).orElseThrow(() -> new IllegalStateException("Usuário associado à idempotência não encontrado."));
         }
+
+        politicaSenhaService.validarSenha(input.senha());
 
         if (usuarioRepository.existsByEmailIgnoreCase(input.email())) {
             throw new UsuarioEmailJaExisteException("Email já cadastrado");

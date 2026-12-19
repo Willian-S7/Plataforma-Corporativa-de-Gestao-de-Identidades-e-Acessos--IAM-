@@ -25,6 +25,7 @@ public class SecurityConfig {
             .requestMatchers("/departamentos", "/departamentos/**").authenticated()
             .requestMatchers("/roles", "/roles/**").authenticated()
             .requestMatchers(HttpMethod.POST, "/auth/logout").authenticated()
+            .requestMatchers(HttpMethod.PATCH, "/auth/senha").authenticated()
             .anyRequest().denyAll())
         .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)));
 
