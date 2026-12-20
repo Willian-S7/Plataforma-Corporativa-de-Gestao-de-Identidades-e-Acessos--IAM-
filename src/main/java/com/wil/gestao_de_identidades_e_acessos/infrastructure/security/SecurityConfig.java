@@ -17,15 +17,17 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationConverter jwtAuthenticationConverter) throws Exception{
-        http.csrf(csrf -> csrf.ignoringRequestMatchers("/auth/login", "/auth/refresh"))
+        
+         http.csrf(csrf -> csrf.ignoringRequestMatchers("/auth/login", "/auth/refresh", "/auth/recuperacao-senha", "/auth/redefinir-senha"))
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(auth -> auth
-            .requestMatchers(HttpMethod.POST, "/auth/login", "/auth/refresh").permitAll()
             .requestMatchers("/usuarios", "/usuarios/**").authenticated()
             .requestMatchers("/departamentos", "/departamentos/**").authenticated()
             .requestMatchers("/roles", "/roles/**").authenticated()
             .requestMatchers(HttpMethod.POST, "/auth/logout").authenticated()
             .requestMatchers(HttpMethod.PATCH, "/auth/senha").authenticated()
+            .requestMatchers("/grupos", "/grupos/**").authenticated()
+            .requestMatchers(HttpMethod.POST, "/auth/login", "/auth/refresh", "/auth/recuperacao-senha", "/auth/redefinir-senha").permitAll()
             .anyRequest().denyAll())
         .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)));
 

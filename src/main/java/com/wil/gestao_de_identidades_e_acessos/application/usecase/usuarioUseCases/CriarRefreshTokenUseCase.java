@@ -8,8 +8,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.wil.gestao_de_identidades_e_acessos.application.dto.output.CriarRefreshTokenOutput;
-import com.wil.gestao_de_identidades_e_acessos.application.port.RefreshTokenGenerator;
-import com.wil.gestao_de_identidades_e_acessos.application.port.RefreshTokenHasher;
+import com.wil.gestao_de_identidades_e_acessos.application.port.OpaqueTokenGenerator;
+import com.wil.gestao_de_identidades_e_acessos.application.port.OpaqueTokenHasher;
 import com.wil.gestao_de_identidades_e_acessos.application.port.RefreshTokenRepository;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.validationException.SessaoInvalidaException;
 import com.wil.gestao_de_identidades_e_acessos.domain.model.RefreshToken;
@@ -20,13 +20,13 @@ import jakarta.transaction.Transactional;
 @Service
 public class CriarRefreshTokenUseCase {
 
-    private final RefreshTokenGenerator refreshTokenGenerator;
-    private final RefreshTokenHasher refreshTokenHasher;
+    private final OpaqueTokenGenerator refreshTokenGenerator;
+    private final OpaqueTokenHasher refreshTokenHasher;
     private final RefreshTokenRepository refreshTokenRepository;
     private final Duration duracaoRefreshToken;
 
-    public CriarRefreshTokenUseCase (RefreshTokenGenerator refreshTokenGenerator,
-        RefreshTokenHasher refreshTokenHasher,
+    public CriarRefreshTokenUseCase (OpaqueTokenGenerator refreshTokenGenerator,
+        OpaqueTokenHasher refreshTokenHasher,
         RefreshTokenRepository refreshTokenRepository,
         @Value("${iam.refresh-token.ttl}") Duration duracaoRefreshToken) {
         this.refreshTokenGenerator = refreshTokenGenerator;

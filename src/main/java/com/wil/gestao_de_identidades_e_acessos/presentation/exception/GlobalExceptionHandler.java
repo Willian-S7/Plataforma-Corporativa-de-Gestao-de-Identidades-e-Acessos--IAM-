@@ -25,13 +25,18 @@ import com.wil.gestao_de_identidades_e_acessos.domain.exception.roleException.Ro
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.roleException.RoleJaExistenteException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.roleException.RoleNaoEncontradaException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.usuarioException.CredenciaisInvalidasException;
+import com.wil.gestao_de_identidades_e_acessos.domain.exception.usuarioException.SenhaAtualIncorretaException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.usuarioException.UsuarioBloqueadoException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.usuarioException.UsuarioEmailJaExisteException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.usuarioException.UsuarioInativoException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.usuarioException.UsuarioNotFoundException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.usuarioException.UsuarioPendenteException;
+import com.wil.gestao_de_identidades_e_acessos.domain.exception.validationException.NovaSenhaIgualAnteriorException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.validationException.RefreshTokenInvalidoException;
+import com.wil.gestao_de_identidades_e_acessos.domain.exception.validationException.RefreshTokenReutilizadoException;
+import com.wil.gestao_de_identidades_e_acessos.domain.exception.validationException.SenhaInvalidaException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.validationException.SessaoInvalidaException;
+import com.wil.gestao_de_identidades_e_acessos.domain.exception.validationException.TokenRecuperacaoSenhaInvalidoException;
 import com.wil.gestao_de_identidades_e_acessos.presentation.dto.response.ErroResponse;
 
 @RestControllerAdvice
@@ -216,5 +221,53 @@ public class GlobalExceptionHandler {
             HttpStatus.CONFLICT.value(), exception.getMessage(), Instant.now()
         );
         return ResponseEntity.status(HttpStatus.CONFLICT).body(erro);
+    }
+
+    @ExceptionHandler(TokenRecuperacaoSenhaInvalidoException.class)
+    public ResponseEntity<ErroResponse> TratarTokenRecuperacaoSenhaInvalido(TokenRecuperacaoSenhaInvalidoException exception) {
+        ErroResponse erro = new ErroResponse(
+            HttpStatus.BAD_REQUEST.value(), exception.getMessage(), Instant.now()
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(erro);
+    }
+
+    @ExceptionHandler(NovaSenhaIgualAnteriorException.class)
+    public ResponseEntity<ErroResponse> TratarSenhaIgualAnterior(NovaSenhaIgualAnteriorException exception) {
+        ErroResponse erro = new ErroResponse(
+            HttpStatus.BAD_REQUEST.value(), exception.getMessage(), Instant.now()
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(erro);
+    }
+
+    @ExceptionHandler(SenhaInvalidaException.class)
+    public ResponseEntity<ErroResponse> TratarSenhaInvalida(SenhaInvalidaException exception) {
+        ErroResponse erro = new ErroResponse(
+            HttpStatus.BAD_REQUEST.value(), exception.getMessage(), Instant.now()
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(erro);
+    }
+
+    @ExceptionHandler(SenhaAtualIncorretaException.class)
+    public ResponseEntity<ErroResponse> TratarSenhaAtualIncorreta(SenhaAtualIncorretaException exception) {
+        ErroResponse erro = new ErroResponse(
+            HttpStatus.BAD_REQUEST.value(), exception.getMessage(), Instant.now()
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(erro);
+    }
+
+    @ExceptionHandler(RefreshTokenReutilizadoException.class)
+    public ResponseEntity<ErroResponse> TratarTokenReutilizado(RefreshTokenReutilizadoException exception) {
+        ErroResponse erro = new ErroResponse(
+            HttpStatus.UNAUTHORIZED.value(), exception.getMessage(), Instant.now()
+        );
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(erro);
+    }
+
+    @ExceptionHandler(RefreshTokenInvalidoException.class)
+    public ResponseEntity<ErroResponse> TratarTokenInvalido(RefreshTokenInvalidoException exception) {
+        ErroResponse erro = new ErroResponse(
+            HttpStatus.UNAUTHORIZED.value(), exception.getMessage(), Instant.now()
+        );
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(erro);
     }
 }

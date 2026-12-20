@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import com.wil.gestao_de_identidades_e_acessos.application.dto.input.AlterarSenhaInput;
 import com.wil.gestao_de_identidades_e_acessos.application.port.PasswordHasherUsuario;
 import com.wil.gestao_de_identidades_e_acessos.application.port.SessaoAutenticacaoRepository;
+import com.wil.gestao_de_identidades_e_acessos.application.port.TokenRecuperacaoSenhaRepository;
 import com.wil.gestao_de_identidades_e_acessos.application.port.UsuarioRepository;
 import com.wil.gestao_de_identidades_e_acessos.application.service.ControleTentativasService;
 import com.wil.gestao_de_identidades_e_acessos.application.service.PoliticaSenhaService;
@@ -27,13 +28,15 @@ public class AlterarSenhaUseCase {
     private final SessaoAutenticacaoRepository sessaoAutenticacaoRepository;
     private final ControleTentativasService controleTentativasService;
     private final PoliticaSenhaService politicaSenhaService;
+    private final TokenRecuperacaoSenhaRepository tokenRecuperacaoSenhaRepository;
 
-    public AlterarSenhaUseCase(PasswordHasherUsuario passwordHasherUsuario, UsuarioRepository usuarioRepository, SessaoAutenticacaoRepository sessaoAutenticacaoRepository, ControleTentativasService controleTentativasService, PoliticaSenhaService politicaSenhaService) {
+    public AlterarSenhaUseCase(PasswordHasherUsuario passwordHasherUsuario, UsuarioRepository usuarioRepository, SessaoAutenticacaoRepository sessaoAutenticacaoRepository, ControleTentativasService controleTentativasService, PoliticaSenhaService politicaSenhaService, TokenRecuperacaoSenhaRepository tokenRecuperacaoSenhaRepository) {
         this.passwordHasherUsuario = passwordHasherUsuario;
         this.usuarioRepository = usuarioRepository;
         this.sessaoAutenticacaoRepository = sessaoAutenticacaoRepository;
         this.controleTentativasService = controleTentativasService;
         this.politicaSenhaService = politicaSenhaService;
+        this.tokenRecuperacaoSenhaRepository = tokenRecuperacaoSenhaRepository;
     }
 
     @Transactional(dontRollbackOn = SenhaAtualIncorretaException.class)
@@ -75,5 +78,7 @@ public class AlterarSenhaUseCase {
         usuarioRepository.save(usuario);
 
         sessaoAutenticacaoRepository.revogarSessoesAtivasPorUsuario(usuario.getId(), agora);
+
+        tokenRecuperacaoSenhaRepository.revogarTokensAtivosPorUsuario(usuario.getId(), agora);
     }
 }

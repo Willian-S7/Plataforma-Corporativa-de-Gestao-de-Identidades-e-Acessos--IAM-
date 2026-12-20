@@ -10,7 +10,7 @@ import com.wil.gestao_de_identidades_e_acessos.application.dto.output.Autenticar
 import com.wil.gestao_de_identidades_e_acessos.application.dto.output.CriarRefreshTokenOutput;
 import com.wil.gestao_de_identidades_e_acessos.application.dto.output.TokenOutput;
 import com.wil.gestao_de_identidades_e_acessos.application.port.AutorizacaoRepository;
-import com.wil.gestao_de_identidades_e_acessos.application.port.RefreshTokenHasher;
+import com.wil.gestao_de_identidades_e_acessos.application.port.OpaqueTokenHasher;
 import com.wil.gestao_de_identidades_e_acessos.application.port.RefreshTokenRepository;
 import com.wil.gestao_de_identidades_e_acessos.application.port.SessaoAutenticacaoRepository;
 import com.wil.gestao_de_identidades_e_acessos.application.port.TokenGenerator;
@@ -31,14 +31,14 @@ import jakarta.transaction.Transactional;
 public class RenovarTokensUseCase {
 
     private final RefreshTokenRepository refreshTokenRepository;
-    private final RefreshTokenHasher refreshTokenHasher;
+    private final OpaqueTokenHasher refreshTokenHasher;
     private final SessaoAutenticacaoRepository sessaoAutenticacaoRepository;
     private final UsuarioRepository usuarioRepository;
     private final AutorizacaoRepository autorizacaoRepository;
     private final TokenGenerator tokenGenerator;
     private final CriarRefreshTokenUseCase criarRefreshTokenUseCase;
 
-    public RenovarTokensUseCase(RefreshTokenRepository refreshTokenRepository, RefreshTokenHasher refreshTokenHasher,
+    public RenovarTokensUseCase(RefreshTokenRepository refreshTokenRepository, OpaqueTokenHasher refreshTokenHasher,
             SessaoAutenticacaoRepository sessaoAutenticacaoRepository, UsuarioRepository usuarioRepository,
             AutorizacaoRepository autorizacaoRepository, TokenGenerator tokenGenerator,
             CriarRefreshTokenUseCase criarRefreshTokenUseCase) {

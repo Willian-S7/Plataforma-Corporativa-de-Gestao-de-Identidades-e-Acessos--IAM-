@@ -7,10 +7,10 @@ import java.util.HexFormat;
 
 import org.springframework.stereotype.Component;
 
-import com.wil.gestao_de_identidades_e_acessos.application.port.RefreshTokenHasher;
+import com.wil.gestao_de_identidades_e_acessos.application.port.OpaqueTokenHasher;
 
 @Component
-public class Sha256RefreshTokenHasher implements RefreshTokenHasher{
+public class Sha256OpaqueTokenHasher implements OpaqueTokenHasher{
 
     @Override
     public String gerarHash(String token) {
@@ -30,5 +30,4 @@ public class Sha256RefreshTokenHasher implements RefreshTokenHasher{
         
         return hashGerado;
     }
-
 }
