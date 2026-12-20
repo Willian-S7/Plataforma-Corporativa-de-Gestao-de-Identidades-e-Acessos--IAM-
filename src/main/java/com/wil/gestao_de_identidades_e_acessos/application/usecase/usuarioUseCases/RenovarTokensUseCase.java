@@ -5,6 +5,7 @@ import java.util.Set;
 
 import org.springframework.stereotype.Service;
 
+import com.wil.gestao_de_identidades_e_acessos.application.dto.input.RegistrarEventoAutenticacaoInput;
 import com.wil.gestao_de_identidades_e_acessos.application.dto.input.TokenSubject;
 import com.wil.gestao_de_identidades_e_acessos.application.dto.output.AutenticarUsuarioOutput;
 import com.wil.gestao_de_identidades_e_acessos.application.dto.output.CriarRefreshTokenOutput;
@@ -16,6 +17,7 @@ import com.wil.gestao_de_identidades_e_acessos.application.port.SessaoAutenticac
 import com.wil.gestao_de_identidades_e_acessos.application.port.TokenGenerator;
 import com.wil.gestao_de_identidades_e_acessos.application.port.UsuarioRepository;
 import com.wil.gestao_de_identidades_e_acessos.domain.enums.StatusUsuario;
+import com.wil.gestao_de_identidades_e_acessos.domain.enums.TipoEventoAutenticacao;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.usuarioException.UsuarioInativoException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.usuarioException.UsuarioNotFoundException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.validationException.RefreshTokenInvalidoException;
@@ -37,11 +39,16 @@ public class RenovarTokensUseCase {
     private final AutorizacaoRepository autorizacaoRepository;
     private final TokenGenerator tokenGenerator;
     private final CriarRefreshTokenUseCase criarRefreshTokenUseCase;
+    private final RegistrarEventoAutenticacaoUseCase registrarEventoAutenticacaoUseCase;
 
-    public RenovarTokensUseCase(RefreshTokenRepository refreshTokenRepository, OpaqueTokenHasher refreshTokenHasher,
-            SessaoAutenticacaoRepository sessaoAutenticacaoRepository, UsuarioRepository usuarioRepository,
-            AutorizacaoRepository autorizacaoRepository, TokenGenerator tokenGenerator,
-            CriarRefreshTokenUseCase criarRefreshTokenUseCase) {
+    public RenovarTokensUseCase(RefreshTokenRepository refreshTokenRepository, 
+        OpaqueTokenHasher refreshTokenHasher,
+        SessaoAutenticacaoRepository sessaoAutenticacaoRepository, 
+        UsuarioRepository usuarioRepository,
+        AutorizacaoRepository autorizacaoRepository, 
+        TokenGenerator tokenGenerator,
+        CriarRefreshTokenUseCase criarRefreshTokenUseCase,
+        RegistrarEventoAutenticacaoUseCase registrarEventoAutenticacaoUseCase) {
         this.refreshTokenRepository = refreshTokenRepository;
         this.refreshTokenHasher = refreshTokenHasher;
         this.sessaoAutenticacaoRepository = sessaoAutenticacaoRepository;
@@ -49,10 +56,11 @@ public class RenovarTokensUseCase {
         this.autorizacaoRepository = autorizacaoRepository;
         this.tokenGenerator = tokenGenerator;
         this.criarRefreshTokenUseCase = criarRefreshTokenUseCase;
+        this.registrarEventoAutenticacaoUseCase = registrarEventoAutenticacaoUseCase;
     }
 
     @Transactional(dontRollbackOn = RefreshTokenReutilizadoException.class)
-    public AutenticarUsuarioOutput renovar(String refreshToken) {
+    public AutenticarUsuarioOutput renovar(String refreshToken, String ipOrigem, String userAgent) {
 
         String hash = refreshTokenHasher.gerarHash(refreshToken);
 
@@ -75,6 +83,11 @@ public class RenovarTokensUseCase {
                 sessao.revogar(Instant.now());
                 sessaoAutenticacaoRepository.save(sessao);
             }
+
+            RegistrarEventoAutenticacaoInput inputReutilizado = new RegistrarEventoAutenticacaoInput(
+            usuario.getId(), sessao.getId(), TipoEventoAutenticacao.REFRESH_TOKEN_REUTILIZADO, ipOrigem, userAgent);
+
+            registrarEventoAutenticacaoUseCase.registrarEvento(inputReutilizado);
 
             throw new RefreshTokenReutilizadoException("Refresh token reutilizado");
         }
@@ -114,6 +127,11 @@ public class RenovarTokensUseCase {
             refreshTokenOutput.refreshToken(),
             tokenOutput.expiresAt()
         );
+
+        RegistrarEventoAutenticacaoInput inputRenovado = new RegistrarEventoAutenticacaoInput(
+            usuario.getId(), sessao.getId(), TipoEventoAutenticacao.TOKEN_RENOVADO, ipOrigem, userAgent);
+
+        registrarEventoAutenticacaoUseCase.registrarEvento(inputRenovado);
 
         return tokenRenovado;
     }

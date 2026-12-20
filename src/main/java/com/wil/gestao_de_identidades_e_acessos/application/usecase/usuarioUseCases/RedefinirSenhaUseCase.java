@@ -3,6 +3,7 @@ package com.wil.gestao_de_identidades_e_acessos.application.usecase.usuarioUseCa
 import org.springframework.stereotype.Service;
 
 import com.wil.gestao_de_identidades_e_acessos.application.dto.input.RedefinirSenhaInput;
+import com.wil.gestao_de_identidades_e_acessos.application.dto.input.RegistrarEventoAutenticacaoInput;
 import com.wil.gestao_de_identidades_e_acessos.application.port.OpaqueTokenHasher;
 import com.wil.gestao_de_identidades_e_acessos.application.port.PasswordHasherUsuario;
 import com.wil.gestao_de_identidades_e_acessos.application.port.SessaoAutenticacaoRepository;
@@ -10,6 +11,7 @@ import com.wil.gestao_de_identidades_e_acessos.application.port.TokenRecuperacao
 import com.wil.gestao_de_identidades_e_acessos.application.port.UsuarioRepository;
 import com.wil.gestao_de_identidades_e_acessos.application.service.PoliticaSenhaService;
 import com.wil.gestao_de_identidades_e_acessos.domain.enums.StatusUsuario;
+import com.wil.gestao_de_identidades_e_acessos.domain.enums.TipoEventoAutenticacao;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.validationException.NovaSenhaIgualAnteriorException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.validationException.TokenRecuperacaoSenhaInvalidoException;
 import com.wil.gestao_de_identidades_e_acessos.domain.model.TokenRecuperacaoSenha;
@@ -28,21 +30,23 @@ public class RedefinirSenhaUseCase {
     private final PasswordHasherUsuario passwordHasherUsuario;
     private final PoliticaSenhaService politicaSenhaService;
     private final SessaoAutenticacaoRepository sessaoAutenticacaoRepository;
+    private final RegistrarEventoAutenticacaoUseCase registrarEventoAutenticacaoUseCase;
 
     public RedefinirSenhaUseCase(OpaqueTokenHasher opaqueTokenHasher,
             TokenRecuperacaoSenhaRepository tokenRecuperacaoSenhaRepository, UsuarioRepository usuarioRepository,
             PasswordHasherUsuario passwordHasherUsuario, PoliticaSenhaService politicaSenhaService,
-            SessaoAutenticacaoRepository sessaoAutenticacaoRepository) {
+            SessaoAutenticacaoRepository sessaoAutenticacaoRepository, RegistrarEventoAutenticacaoUseCase registrarEventoAutenticacaoUseCase) {
         this.opaqueTokenHasher = opaqueTokenHasher;
         this.tokenRecuperacaoSenhaRepository = tokenRecuperacaoSenhaRepository;
         this.usuarioRepository = usuarioRepository;
         this.passwordHasherUsuario = passwordHasherUsuario;
         this.politicaSenhaService = politicaSenhaService;
         this.sessaoAutenticacaoRepository = sessaoAutenticacaoRepository;
+        this.registrarEventoAutenticacaoUseCase = registrarEventoAutenticacaoUseCase;
     }
 
     @Transactional
-    public void redefinirSenha(RedefinirSenhaInput input) {
+    public void redefinirSenha(RedefinirSenhaInput input, String ipOrigem, String userAgent) {
 
         politicaSenhaService.validarSenha(input.novaSenha());
 
@@ -86,5 +90,10 @@ public class RedefinirSenhaUseCase {
         sessaoAutenticacaoRepository.revogarSessoesAtivasPorUsuario(usuarioId, agora);
 
         tokenRecuperacaoSenhaRepository.revogarTokensAtivosPorUsuario(usuarioId, agora);
+
+        RegistrarEventoAutenticacaoInput evento = new RegistrarEventoAutenticacaoInput(
+            usuario.getId(), null, TipoEventoAutenticacao.SENHA_REDEFINIDA, ipOrigem, userAgent);
+
+        registrarEventoAutenticacaoUseCase.registrarEvento(evento);
     }
 }

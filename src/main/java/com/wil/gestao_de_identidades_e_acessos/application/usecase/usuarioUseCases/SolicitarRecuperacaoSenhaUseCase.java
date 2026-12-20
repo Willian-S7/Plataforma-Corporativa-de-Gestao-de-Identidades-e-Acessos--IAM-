@@ -8,12 +8,14 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
+import com.wil.gestao_de_identidades_e_acessos.application.dto.input.RegistrarEventoAutenticacaoInput;
 import com.wil.gestao_de_identidades_e_acessos.application.event.RecuperacaoSenhaSolicitadaEvent;
 import com.wil.gestao_de_identidades_e_acessos.application.port.OpaqueTokenGenerator;
 import com.wil.gestao_de_identidades_e_acessos.application.port.OpaqueTokenHasher;
 import com.wil.gestao_de_identidades_e_acessos.application.port.TokenRecuperacaoSenhaRepository;
 import com.wil.gestao_de_identidades_e_acessos.application.port.UsuarioRepository;
 import com.wil.gestao_de_identidades_e_acessos.domain.enums.StatusUsuario;
+import com.wil.gestao_de_identidades_e_acessos.domain.enums.TipoEventoAutenticacao;
 import com.wil.gestao_de_identidades_e_acessos.domain.model.TokenRecuperacaoSenha;
 import com.wil.gestao_de_identidades_e_acessos.domain.model.Usuario;
 
@@ -28,20 +30,22 @@ public class SolicitarRecuperacaoSenhaUseCase {
     private final TokenRecuperacaoSenhaRepository tokenRecuperacaoSenhaRepository;
     private final Duration duracaoTokenRecuperacao;
     private final ApplicationEventPublisher eventPublisher;
+    private final RegistrarEventoAutenticacaoUseCase registrarEventoAutenticacaoUseCase;
 
     public SolicitarRecuperacaoSenhaUseCase(OpaqueTokenGenerator opaqueTokenGenerator,
             OpaqueTokenHasher opaqueTokenHasher, UsuarioRepository usuarioRepository,
-            TokenRecuperacaoSenhaRepository tokenRecuperacaoSenhaRepository, @Value ("${iam.recuperacao-senha.ttl:15m}") Duration duracaoTokenRecuperacao, ApplicationEventPublisher eventPublisher) {
+            TokenRecuperacaoSenhaRepository tokenRecuperacaoSenhaRepository, @Value ("${iam.recuperacao-senha.ttl:15m}") Duration duracaoTokenRecuperacao, ApplicationEventPublisher eventPublisher, RegistrarEventoAutenticacaoUseCase registrarEventoAutenticacaoUseCase) {
         this.opaqueTokenGenerator = opaqueTokenGenerator;
         this.opaqueTokenHasher = opaqueTokenHasher;
         this.usuarioRepository = usuarioRepository;
         this.tokenRecuperacaoSenhaRepository = tokenRecuperacaoSenhaRepository;
         this.duracaoTokenRecuperacao = duracaoTokenRecuperacao;
         this.eventPublisher = eventPublisher;
+        this.registrarEventoAutenticacaoUseCase = registrarEventoAutenticacaoUseCase;
     }
 
     @Transactional
-    public void solicitarRecuperacao(String email) {
+    public void solicitarRecuperacao(String email, String ipOrigem, String userAgent) {
         Usuario usuario = usuarioRepository.findByEmailIgnoreCase(email).orElse(null);
 
         if (usuario == null) {
@@ -73,6 +77,11 @@ public class SolicitarRecuperacaoSenhaUseCase {
         TokenRecuperacaoSenha token = new TokenRecuperacaoSenha(id, usuarioUpdate.getId(), tokenHash, agora, tokenExpiracao, null, null);
 
         tokenRecuperacaoSenhaRepository.save(token);
+
+        RegistrarEventoAutenticacaoInput evento = new RegistrarEventoAutenticacaoInput(
+            usuario.getId(), null, TipoEventoAutenticacao.RECUPERACAO_SENHA_SOLICITADA, ipOrigem, userAgent);
+
+        registrarEventoAutenticacaoUseCase.registrarEvento(evento);
 
         eventPublisher.publishEvent(new RecuperacaoSenhaSolicitadaEvent(usuarioUpdate.getEmail(), tokenOriginal, tokenExpiracao));
     }
