@@ -18,6 +18,7 @@ import com.wil.gestao_de_identidades_e_acessos.domain.exception.grupoException.G
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.grupoException.GrupoJaAtribuidoUsuarioException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.grupoException.GrupoJaExistsException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.grupoException.GrupoNotFoundException;
+import com.wil.gestao_de_identidades_e_acessos.domain.exception.observabilidadeException.FiltroEventoAutenticacaoInvalidoException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.roleException.PermissaoJaAtribuidaException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.roleException.PermissaoNaoAtribuidaException;
 import com.wil.gestao_de_identidades_e_acessos.domain.exception.roleException.RoleCodigoInvalidoException;
@@ -261,5 +262,13 @@ public class GlobalExceptionHandler {
             HttpStatus.UNAUTHORIZED.value(), exception.getMessage(), Instant.now()
         );
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(erro);
+    }
+
+    @ExceptionHandler(FiltroEventoAutenticacaoInvalidoException.class)
+    public ResponseEntity<ErroResponse> TratarFiltroEventoInvalido(FiltroEventoAutenticacaoInvalidoException exception) {
+        ErroResponse erro = new ErroResponse(
+            HttpStatus.BAD_REQUEST.value(), exception.getMessage(), Instant.now()
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(erro);
     }
 }

@@ -31,6 +31,7 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.DELETE, "/auth/sessoes/{sessaoId}").authenticated()
             .requestMatchers(HttpMethod.DELETE, "/auth/sessoes").authenticated()
             .requestMatchers(HttpMethod.POST, "/auth/login", "/auth/refresh", "/auth/recuperacao-senha", "/auth/redefinir-senha").permitAll()
+            .requestMatchers(HttpMethod.GET, "/eventos-autenticacao").authenticated()
             .anyRequest().denyAll())
         .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)));
 
