@@ -43,6 +43,6 @@ public class RefreshTokenAdapter implements RefreshTokenRepository {
 
     @Override
     public Optional<RefreshToken> findByTokenHashForUpdate(String tokenHash) {
-        return refreshTokenJpaRepository.findByTokenHashForUpdate(tokenHash);
+        return refreshTokenJpaRepository.findByTokenHashForUpdate(tokenHash).map(refreshTokenMapper::toDomain);
     }
 }

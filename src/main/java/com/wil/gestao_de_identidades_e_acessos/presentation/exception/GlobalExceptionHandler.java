@@ -119,14 +119,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(erro);
     }
 
-    @ExceptionHandler(RefreshTokenInvalidoException.class)
-    public ResponseEntity<ErroResponse> TratarRefreshTokenInvalido(RefreshTokenInvalidoException exception) {
-        ErroResponse erro = new ErroResponse(
-            HttpStatus.CONFLICT.value(), exception.getMessage(), Instant.now()
-        );
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(erro);
-    }
-
     @ExceptionHandler(SessaoInvalidaException.class)
     public ResponseEntity<ErroResponse> TratarSessaoInvalida(SessaoInvalidaException exception) {
         ErroResponse erro = new ErroResponse(

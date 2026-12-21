@@ -11,7 +11,6 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import com.wil.gestao_de_identidades_e_acessos.domain.model.SessaoAutenticacao;
 import com.wil.gestao_de_identidades_e_acessos.infrastructure.persistence.entity.SessaoAutenticacaoEntity;
 
 import jakarta.persistence.LockModeType;
@@ -36,12 +35,12 @@ public interface SessaoAutenticacaoJpaRepository extends JpaRepository<SessaoAut
     Optional<Long> buscarUsuarioIdPorSessaoId(@Param("sessaoId") UUID sessaoId);
 
     @Query("""
-        SELECT sessao 
-        FROM SessaoAutenticacaoEntity sessao 
-        WHERE sessao.usuarioId :usuarioId 
+        SELECT sessao
+        FROM SessaoAutenticacaoEntity sessao
+        WHERE sessao.usuarioId = :usuarioId
         AND sessao.revogadaEm IS NULL
         AND sessao.expiraEm > :agora
         ORDER BY sessao.ultimoUsoEm DESC
         """)
-    List<SessaoAutenticacao> buscarSessoesAtivasPorUsuario(@Param("id") Long usuarioId, @Param("agora") Instant agora);
+    List<SessaoAutenticacaoEntity> buscarSessoesAtivasPorUsuario(@Param("id") Long usuarioId, @Param("agora") Instant agora);
 }

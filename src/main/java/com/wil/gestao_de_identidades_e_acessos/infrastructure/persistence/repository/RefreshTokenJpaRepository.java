@@ -8,7 +8,6 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import com.wil.gestao_de_identidades_e_acessos.domain.model.RefreshToken;
 import com.wil.gestao_de_identidades_e_acessos.infrastructure.persistence.entity.RefreshTokenEntity;
 
 import jakarta.persistence.LockModeType;
@@ -19,5 +18,5 @@ public interface RefreshTokenJpaRepository extends JpaRepository<RefreshTokenEnt
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT token FROM RefreshTokenEntity token WHERE token.tokenHash = :tokenHash")
-    Optional<RefreshToken> findByTokenHashForUpdate(@Param("tokenHash") String tokenHash);
+    Optional<RefreshTokenEntity> findByTokenHashForUpdate(@Param("tokenHash") String tokenHash);
 }

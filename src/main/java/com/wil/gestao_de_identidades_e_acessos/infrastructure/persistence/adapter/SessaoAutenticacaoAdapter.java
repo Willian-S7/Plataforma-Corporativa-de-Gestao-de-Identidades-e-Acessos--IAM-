@@ -53,7 +53,13 @@ public class SessaoAutenticacaoAdapter implements SessaoAutenticacaoRepository {
     }
 
     @Override
-    public List<SessaoAutenticacao> buscarSessoesAtivasPorUsuario(Long usuarioId, Instant agora) {
-        return sessaoAutenticacaoJpaRepository.buscarSessoesAtivasPorUsuario(usuarioId, agora);
-    }
+public List<SessaoAutenticacao> buscarSessoesAtivasPorUsuario(
+        Long usuarioId, Instant agora) {
+
+    return sessaoAutenticacaoJpaRepository
+            .buscarSessoesAtivasPorUsuario(usuarioId, agora)
+            .stream()
+            .map(sessaoAutenticacaoMapper::toDomain)
+            .toList();
+}
 }
