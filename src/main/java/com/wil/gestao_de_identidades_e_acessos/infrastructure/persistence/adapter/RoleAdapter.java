@@ -49,4 +49,9 @@ public class RoleAdapter implements RoleRepository{
     public List<Role> findAllWithPermissoes() {
         return roleJpaRepository.findAllWithPermissoes().stream().map(role -> roleMapper.toDomain(role)).toList();
     }
+
+    @Override
+    public Optional<Role> findByCodigo(String codigo) {
+        return roleJpaRepository.findByCodigo(codigo).map(role -> roleMapper.toDomain(role));
+    }
 }

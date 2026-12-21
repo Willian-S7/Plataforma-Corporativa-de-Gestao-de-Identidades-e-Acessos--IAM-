@@ -16,4 +16,6 @@ public interface RoleRepository {
     List<Role> findAllWithPermissoes();
 
     Optional<Role> findByIdWithPermissions(Long id);
+
+    Optional<Role> findByCodigo(String codigo);
 }

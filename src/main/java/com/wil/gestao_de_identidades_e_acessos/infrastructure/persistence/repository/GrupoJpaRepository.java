@@ -3,6 +3,7 @@ package com.wil.gestao_de_identidades_e_acessos.infrastructure.persistence.repos
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -29,4 +30,7 @@ public interface GrupoJpaRepository extends JpaRepository<GrupoEntity, Long> {
         WHERE grupo.id = :id
         """)
     Optional<GrupoEntity> findByIdWithRolesAndPermissions(@Param("id") Long id);
+
+    @EntityGraph(attributePaths = {"roles", "roles.permissoes"})
+    Optional<GrupoEntity> findByNomeIgnoreCase(String nome);
 }

@@ -51,4 +51,9 @@ public class DepartamentoAdapter implements DepartamentoRepository {
     public boolean existsByNomeIgnoreCaseAndIdNot(String nome, Long id) {
         return jpaRepository.existsByNomeIgnoreCaseAndIdNot(nome, id);
     }
+
+    @Override
+    public Optional<Departamento> findByNomeIgnoreCase(String nome) {
+        return jpaRepository.findByNomeIgnoreCase(nome).map(departamento -> mapper.toDomain(departamento));
+    }
 }

@@ -16,4 +16,6 @@ public interface GrupoRepository {
     boolean existsByNomeIgnoreCase(String nome);
 
     boolean existsByNomeIgnoreCaseAndIdNot(String nome, Long id);
+
+    Optional<Grupo> findByNomeIgnoreCase(String nome);
 }

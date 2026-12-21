@@ -51,5 +51,10 @@ public class GrupoAdapter implements GrupoRepository{
         return grupoJpaRepository.existsByNomeIgnoreCaseAndIdNot(nome, id);
     }
 
+    @Override
+    public Optional<Grupo> findByNomeIgnoreCase(String nome) {
+        return grupoJpaRepository.findByNomeIgnoreCase(nome).map(grupo -> grupoMapper.toDomain(grupo));
+    }
+
 
 }

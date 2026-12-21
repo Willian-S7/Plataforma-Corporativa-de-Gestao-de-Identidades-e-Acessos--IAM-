@@ -16,4 +16,6 @@ public interface DepartamentoRepository {
     boolean existsByNomeIgnoreCase(String nome);
 
     boolean existsByNomeIgnoreCaseAndIdNot(String nome, Long id);
+
+    Optional<Departamento> findByNomeIgnoreCase(String nome);
 }

@@ -27,4 +27,6 @@ public interface RoleJpaRepository extends JpaRepository<RoleEntity, Long> {
         WHERE role.id = :id
         """)
     Optional<RoleEntity> findByIdWithPermissions(@Param("id") Long id);
+
+    Optional<RoleEntity> findByCodigo(String codigo);
 }
