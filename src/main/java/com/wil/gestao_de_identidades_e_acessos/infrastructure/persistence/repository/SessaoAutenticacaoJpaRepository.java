@@ -42,5 +42,5 @@ public interface SessaoAutenticacaoJpaRepository extends JpaRepository<SessaoAut
         AND sessao.expiraEm > :agora
         ORDER BY sessao.ultimoUsoEm DESC
         """)
-    List<SessaoAutenticacaoEntity> buscarSessoesAtivasPorUsuario(@Param("id") Long usuarioId, @Param("agora") Instant agora);
+    List<SessaoAutenticacaoEntity> buscarSessoesAtivasPorUsuario(@Param("usuarioId") Long usuarioId, @Param("agora") Instant agora);
 }
